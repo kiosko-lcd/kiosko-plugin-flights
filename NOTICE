@@ -1,0 +1,35 @@
+kiosko-plugin-flights
+Copyright (c) 2026 Loksly. MIT licence (see LICENSE).
+
+Data
+----
+The planes this plugin shows come from:
+
+- adsb.lol (https://adsb.lol), an open community network of ADS-B
+  receivers, through its API (https://api.adsb.lol). Its data is made
+  available under the Open Database License (ODbL) 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/), as its API states. The
+  widgets credit it as "ADS-B: adsb.lol (ODbL)" ("adsb.lol" on a small tile).
+  The plugin shows it and keeps it only while it is shown (minutes); it
+  builds no database of its own from it.
+
+- The user's own ADS-B receiver, if they give its address: their data.
+
+Where each flight comes from and goes to, and the airlines' names, come from
+the Virtual Radar Server standing data
+(https://github.com/vradarserver/standing-data), dedicated to the public
+domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+as served by adsb.lol (https://vrs-standing-data.adsb.lol). src/tables.ts
+holds the names of 125 airlines taken from it (scripts/tables.ts), a few
+shortened by hand.
+
+The aircraft model names in src/tables.ts (151 ICAO type designators) were
+written for this plugin.
+
+Recorded answers
+----------------
+src/fixtures/adsblol-*.json are adsb.lol's answers around Molina de Segura
+(Murcia) on 6 December 2026 (ODbL 1.0, as above); receiver-aircraft.json is
+made from one of them in a receiver's format; route-*.json are standing-data
+files (CC0). The sample sky of the gallery and docs/ (src/demo.ts) is made
+up: real airlines and airports, invented flights and positions.
