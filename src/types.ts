@@ -1,4 +1,5 @@
 /** What the source hands the widgets and the alerts: plain data, so it crosses into the screens' threads as it is. */
+import type { SkyWindow } from './window.ts';
 
 export interface Airport {
   icao: string;
@@ -86,6 +87,8 @@ export interface SkyData {
   /** When this was put together (epoch ms). */
   at: number;
   feeds: Partial<Record<Feed, FeedState>>;
+  /** The user's window, if they said where it faces. */
+  window?: SkyWindow;
 }
 
 /** A plane that met the alert's conditions, for `flights/overhead`'s alerts. */
@@ -94,6 +97,8 @@ export interface Pass {
   at: number;
   plane: Plane;
   kind: 'overhead' | 'emergency';
+  /** Seen through the user's window: how far off its middle, degrees (negative to the left). */
+  windowOffset?: number;
 }
 
 export interface OverheadData {

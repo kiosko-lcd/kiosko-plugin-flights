@@ -88,7 +88,7 @@ test('the closest: airline, callsign, altitude big, model and speed, the route w
   assert.ok(r.texts.includes('3000 m'));
   assert.ok(r.texts.includes('Airbus A321neo · 460 km/h'), r.texts.join(' | '));
   assert.ok(r.texts.includes('Barcelona → Madrid'));
-  assert.ok(r.texts.includes('6,4 km al NE · bajando'), r.texts.join(' | '));
+  assert.ok(r.texts.includes('6,4 km al NE · por tu ventana · bajando'), r.texts.join(' | '));
   // Small: callsign, altitude, where.
   const s = renderWidget(closest, { now: NOW, locale: 'en', size: { w: 200, h: 90 } });
   assert.ok(s.texts.some((x) => x.startsWith('IBE3412')), s.texts.join(' | '));
@@ -96,9 +96,20 @@ test('the closest: airline, callsign, altitude big, model and speed, the route w
 });
 
 test('the closest counts the altitude: a plane overhead at 10,000 ft beats a helicopter 8 km away', () => {
-  const { list: order } = shown(demoSky(NOW), NOW, undefined);
+  const { list: order } = shown({ ...demoSky(NOW), window: undefined }, NOW, undefined);
   assert.equal(order[0]!.callsign, 'IBE3412');
   assert.equal(order[1]!.reg, 'EC-KJS');
+});
+
+test('with a window, the planes seen through it come first: the Air Europa 29 km east before the helicopter 8 km west', () => {
+  const { list: order } = shown(demoSky(NOW), NOW, undefined);
+  assert.deepEqual(order.slice(0, 3).map((p) => p.callsign ?? p.reg), ['IBE3412', 'AEA1022', 'EC-KJS']);
+  assert.deepEqual(order.map((p) => !!p.inWindow), [true, true, false, false, false, false]);
+  // None seen through it: as without a window, the closest first, and nothing said of the window.
+  const west = { ...demoSky(NOW), window: { facing: 270, width: 20, minElevation: 5 } };
+  assert.equal(shown(west, NOW, undefined).list[0]!.callsign, 'IBE3412');
+  const r = renderWidget(closest, { now: NOW, locale: 'es', size: { w: 480, h: 240 }, sources: of(west) });
+  assert.ok(r.texts.includes('6,4 km al NE · bajando'), r.texts.join(' | '));
 });
 
 test('a tap on the closest shows the next one, and after the last, the first again', async () => {
@@ -106,7 +117,7 @@ test('a tap on the closest shows the next one, and after the last, the first aga
   const n = shown(demoSky(NOW), NOW, undefined).list.length;
   assert.deepEqual(await tapWidget(closest, { fx: 0.5, fy: 0.5 }, { now: NOW, view: { i: n - 1 } }), { view: null });
   const r = renderWidget(closest, { now: NOW, locale: 'en', view: { i: 1 } });
-  assert.ok(r.texts.includes('EC-KJS'), r.texts.join(' | '));
+  assert.ok(r.texts.includes('AEA1022 · Air Europa'), r.texts.join(' | '));
   assert.ok(r.texts.includes('2 of 6'));
 });
 

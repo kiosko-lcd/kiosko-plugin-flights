@@ -5,7 +5,8 @@
  * and goes to, and where it is from home ("4 km NE"), going up or down.
  *
  * Wide tiles get it all; small ones the callsign, the altitude and where
- * to look. On a touch screen a tap shows the next one.
+ * to look. With a window, the closest one seen through it comes first, and
+ * says so. On a touch screen a tap shows the next one.
  */
 import * as sdk from '@kiosko/sdk';
 import { defineWidget, t, type Graphics, type RenderContext } from '@kiosko/sdk';
@@ -31,6 +32,7 @@ const T = {
   climbing: L('climbing', 'subiendo', 'steigt', '爬升中', '爬升中'),
   descending: L('descending', 'bajando', 'sinkt', '下降中', '下降中'),
   level: L('level', 'nivelado', 'im Reiseflug', '平飞', '平飛'),
+  window: L('through your window', 'por tu ventana', 'durch dein Fenster', '窗外可见', '窗外可見'),
   of: L('{i} of {n}', '{i} de {n}', '{i} von {n}', '第 {i}/{n} 架', '第 {i}/{n} 架'),
 };
 
@@ -51,8 +53,8 @@ function paint(g: Graphics, ctx: Ctx, p: Seen, sky: SkyData, index: number, coun
   const airline = airlineOf(p);
   const model = modelOf(p);
   const alt = altitude(p.altFt, units, ctx.locale, p.ground);
-  const where = whereFrom(p.nowKm, p.nowBearing, units, ctx.locale);
-  const route = routeText(p, box.w >= 300);
+  const where = whereFrom(p.nowKm, p.nowBearing, units, ctx.locale) + (sky.window && p.inWindow ? ` · ${ctx.t(T.window)}` : '');
+  const route = routeText(p, box.w >= 300, ctx.locale);
   const dir = trend(p);
   const color = altitudeColor(ctx.theme, p);
   const small = Math.max(8, Math.min(13, box.h * 0.055));

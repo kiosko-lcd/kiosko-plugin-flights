@@ -2,6 +2,7 @@
  * How a plane is said: its altitude, speed and distance in the user's units,
  * the compass point to look at, and its airline and model in words.
  */
+import { cityName } from './cities.ts';
 import { compassIndex, KM_PER_NM } from './geo.ts';
 import { L, langOf, LOCALES, pick } from './i18n.ts';
 import { AIRLINES, TYPES } from './tables.ts';
@@ -89,11 +90,11 @@ export const isRotorcraft = (p: Pick<Plane, 'category' | 'type'>) => p.category 
 /** Whether it is going up (1), down (-1) or level (0): more than 300 ft a minute either way. */
 export const trend = (p: Pick<Plane, 'vrateFpm'>) => (p.vrateFpm === undefined ? 0 : p.vrateFpm > 300 ? 1 : p.vrateFpm < -300 ? -1 : 0);
 
-/** "MAD → ALC" short, "Madrid → Alicante" long. */
-export function routeText(p: Pick<Plane, 'route'>, long: boolean): string | undefined {
+/** "MAD → ALC" short, "Madrid → Alicante" long, the towns in the user's language ("Roma", "Rom", "罗马"). */
+export function routeText(p: Pick<Plane, 'route'>, long: boolean, locale: string): string | undefined {
   const r = p.route;
   if (!r) return undefined;
-  return long ? `${r.from.city} → ${r.to.city}` : `${r.from.iata ?? r.from.icao} → ${r.to.iata ?? r.to.icao}`;
+  return long ? `${cityName(r.from.city, locale)} → ${cityName(r.to.city, locale)}` : `${r.from.iata ?? r.from.icao} → ${r.to.iata ?? r.to.icao}`;
 }
 
 /** Emergency codes: 7500 hijack, 7600 radio failure, 7700 emergency. */

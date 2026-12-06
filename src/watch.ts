@@ -16,7 +16,7 @@
  * other for `cooldownMs`. Not during the quiet hours, if set.
  */
 import { defineSource, t, type Alert, type Infer } from '@kiosko/sdk';
-import { airlineOf, altitude, distance, EMERGENCY_SQUAWKS, FT_PER_M, lookTo, modelOf, nameOf, routeText, SQUAWK_TEXT, unitsFor, whereFrom } from './format.ts';
+import { airlineOf, altitude, compass, distance, EMERGENCY_SQUAWKS, FT_PER_M, lookTo, modelOf, nameOf, routeText, SQUAWK_TEXT, unitsFor, whereFrom } from './format.ts';
 import { each, fill, L, pick } from './i18n.ts';
 import { planesNow, type Seen } from './pick.ts';
 import { SOURCE } from './source.ts';
@@ -77,6 +77,17 @@ export const overheadOptions = t.object({
       '雷達圓圈內任何飛機發出 7700（緊急情況）、7600（無線電失效）或 7500（非法干擾）答詢碼。',
     ),
   }),
+  onlyWindow: t.boolean({
+    default: true,
+    label: L('Only those seen from your window', 'Solo los que se ven por tu ventana', 'Nur die, die du vom Fenster aus siehst', '只提醒窗外可见的', '只提醒窗外可見的'),
+    help: L(
+      'When the source knows where your window faces (Planes around you → Your window faces). Emergencies alert wherever they are.',
+      'Cuando la fuente sabe hacia dónde da tu ventana (Aviones a tu alrededor → Tu ventana da al). Las emergencias avisan estén donde estén.',
+      'Wenn die Quelle weiß, wohin dein Fenster zeigt (Flugzeuge um dich → Dein Fenster zeigt nach). Notfälle melden sich überall.',
+      '前提是数据源知道你的窗户朝向（你周围的飞机 → 你的窗户朝向）。紧急情况无论在哪都会提醒。',
+      '前提是資料來源知道你的窗戶朝向（你周圍的飛機 → 你的窗戶朝向）。緊急情況無論在哪都會提醒。',
+    ),
+  }),
   quietStart: t.string({
     format: 'time',
     placeholder: '23:00',
@@ -105,8 +116,8 @@ export function inQuietHours(o: Pick<OverheadOptions, 'quietStart' | 'quietEnd'>
 }
 
 /** Whether a plane is one to look out of the window for. */
-export const isOverhead = (p: Seen, o: Pick<OverheadOptions, 'maxDistanceKm' | 'maxAltitude'>) =>
-  !p.ground && p.altFt !== undefined && p.altFt / FT_PER_M <= o.maxAltitude && p.nowKm <= o.maxDistanceKm;
+export const isOverhead = (p: Seen, o: Pick<OverheadOptions, 'maxDistanceKm' | 'maxAltitude'> & { onlyWindow?: boolean }) =>
+  !p.ground && p.altFt !== undefined && p.altFt / FT_PER_M <= o.maxAltitude && p.nowKm <= o.maxDistanceKm && (!o.onlyWindow || p.inWindow !== false);
 
 export const isEmergency = (p: Pick<Seen, 'squawk'>) => !!p.squawk && EMERGENCY_SQUAWKS.includes(p.squawk);
 
@@ -138,7 +149,8 @@ export function watchSky(sky: SkyData | undefined, o: OverheadOptions, now: numb
     alerted[key] = now;
     dirty = true;
     const { now: here, nowKm, nowBearing, ...plane } = p;
-    passes.push({ at: now, kind: emergency ? 'emergency' : 'overhead', plane: { ...plane, lat: here.lat, lon: here.lon, at: now, distKm: nowKm, bearing: nowBearing, trail: [] } });
+    const { inWindow, windowOffset, ...rest } = plane;
+    passes.push({ at: now, kind: emergency ? 'emergency' : 'overhead', plane: { ...rest, lat: here.lat, lon: here.lon, at: now, distKm: nowKm, bearing: nowBearing, trail: [] }, ...(inWindow && windowOffset !== undefined ? { windowOffset } : {}) });
   }
   if (dirty) {
     // Forget what is past its cool-down: the file stays small.
@@ -150,8 +162,18 @@ export function watchSky(sky: SkyData | undefined, o: OverheadOptions, now: numb
 
 const T = {
   look: L('Look out of the window: one at {alt}', 'Mira por la ventana: pasa uno a {alt}', 'Schau aus dem Fenster: eins in {alt}', '看窗外：一架飞机在 {alt} 飞过', '看窗外：一架飛機在 {alt} 飛過'),
+  ahead: L('straight out of your window', 'justo enfrente de tu ventana', 'direkt vor deinem Fenster', '就在窗户正前方', '就在窗戶正前方'),
+  left: L('out of your window, to the left ({p})', 'por tu ventana, a la izquierda ({p})', 'durch dein Fenster, links ({p})', '窗外偏左（{p}方）', '窗外偏左（{p}方）'),
+  right: L('out of your window, to the right ({p})', 'por tu ventana, a la derecha ({p})', 'durch dein Fenster, rechts ({p})', '窗外偏右（{p}方）', '窗外偏右（{p}方）'),
   squawk: L('{name} squawks {code}', '{name} emite {code}', '{name} sendet {code}', '{name} 发出 {code}', '{name} 發出 {code}'),
 };
+
+/** Where to look: from the window when it is seen through it ("por tu ventana, a la izquierda (NE)"), else the compass point ("mira al NE"). */
+export function whereToLook(bearing: number, windowOffset: number | undefined, lang: string, locale: string): string {
+  if (windowOffset === undefined) return lookTo(bearing, locale);
+  if (Math.abs(windowOffset) <= 15) return pick(T.ahead, lang);
+  return fill(pick(windowOffset < 0 ? T.left : T.right, lang), { p: compass(bearing, locale) });
+}
 
 /** The alerts of the passes, in each language with its units. */
 export function overheadAlerts(data: OverheadData | undefined, now: number): Alert[] {
@@ -160,8 +182,7 @@ export function overheadAlerts(data: OverheadData | undefined, now: number): Ale
     .map((x): Alert => {
       const p = x.plane;
       const id = `${x.kind}-${p.hex.replace(/[^a-z0-9]/gi, '')}-${x.at}`;
-      const detail = routeText(p, true);
-      const common = { id, source: 'adsb.lol', expiresAt: x.at + PASS_SHOW_MS, ...(detail ? { detail } : {}) };
+      const common = { id, source: 'adsb.lol', expiresAt: x.at + PASS_SHOW_MS, ...(p.route ? { detail: each((_, locale) => routeText(p, true, locale) ?? '') } : {}) };
       if (x.kind === 'emergency') {
         return {
           ...common,
@@ -177,7 +198,7 @@ export function overheadAlerts(data: OverheadData | undefined, now: number): Ale
         icon: 'plane',
         sound: 'chime',
         title: each((lang, locale) => fill(pick(T.look, lang), { alt: altitude(p.altFt, unitsFor(data!.units as Units, locale), locale) })),
-        text: each((_, locale) => [airlineOf(p) ?? nameOf(p), modelOf(p), `${lookTo(p.bearing, locale)} · ${distance(p.distKm, unitsFor(data!.units as Units, locale), locale)}`].filter(Boolean).join(' · ')),
+        text: each((lang, locale) => [airlineOf(p) ?? nameOf(p), modelOf(p), `${whereToLook(p.bearing, x.windowOffset, lang, locale)} · ${distance(p.distKm, unitsFor(data!.units as Units, locale), locale)}`].filter(Boolean).join(' · ')),
       };
     });
 }
