@@ -1,0 +1,84 @@
+{
+  "name": "kiosko-plugin-flights",
+  "version": "0.1.0",
+  "description": "The planes passing over your place, live, on the panel: a radar with their heading, altitude and trail, the closest one in big letters with its airline, model and where it comes from and goes to, a list of the nearest, and an alert to look out of the window when one passes low and close. From adsb.lol's open ADS-B network (ODbL), with no key, and your own readsb/dump1090 receiver if you have one.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Loksly <info@kioskolcd.dev> (https://kioskolcd.dev)",
+  "keywords": [
+    "kiosko",
+    "kiosko-plugin",
+    "lcd",
+    "widgets",
+    "info",
+    "flights",
+    "planes",
+    "aircraft",
+    "ads-b",
+    "adsb",
+    "radar",
+    "aviation",
+    "adsb.lol",
+    "readsb",
+    "dump1090",
+    "tar1090"
+  ],
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-flights#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiosko-lcd/kiosko-plugin-flights.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kiosko-lcd/kiosko-plugin-flights/issues"
+  },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "kiosko": {
+    "plugin": "./dist/index.js",
+    "id": "flights",
+    "sdk": "^0.2.0",
+    "requires": [
+      "source-deps"
+    ],
+    "languages": [
+      "en",
+      "es",
+      "de",
+      "zh-Hant",
+      "zh-Hans"
+    ],
+    "manifest": "./kiosko-manifest.json"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "kiosko-manifest.json",
+    "README.md",
+    "NOTICE",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --conditions=source --test \"src/**/*.test.ts\"",
+    "check": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "@kiosko/sdk": "^0.2.0"
+  },
+  "devDependencies": {
+    "@kiosko/sdk": "^0.2.28",
+    "@loksly/lcd-canvas-kit": "^0.2.0",
+    "@napi-rs/canvas": "^1.0.10",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}
