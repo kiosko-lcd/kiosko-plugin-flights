@@ -1,0 +1,31 @@
+{
+    "callsign": "RAM674K",
+    "number": "674K",
+    "airline_code": "RAM",
+    "airport_codes": "GMTT-LEBL",
+    "_airport_codes_iata": "TNG-BCN",
+    "_airports": [
+        {
+            "name": "Ibn Batouta Airport",
+            "icao": "GMTT",
+            "iata": "TNG",
+            "location": "Tangier",
+            "countryiso2": "MA",
+            "lat": 35.726898,
+            "lon": -5.91689,
+            "alt_feet": 62.0,
+            "alt_meters": 18.9
+        },
+        {
+            "name": "Barcelona International Airport",
+            "icao": "LEBL",
+            "iata": "BCN",
+            "location": "Barcelona",
+            "countryiso2": "ES",
+            "lat": 41.2971,
+            "lon": 2.07846,
+            "alt_feet": 12.0,
+            "alt_meters": 3.66
+        }
+    ]
+}

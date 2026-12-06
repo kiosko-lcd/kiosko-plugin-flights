@@ -1,0 +1,31 @@
+{
+    "callsign": "TVS2BC",
+    "number": "2BC",
+    "airline_code": "TVS",
+    "airport_codes": "GCTS-LKPR",
+    "_airport_codes_iata": "TFS-PRG",
+    "_airports": [
+        {
+            "name": "Tenerife South Airport",
+            "icao": "GCTS",
+            "iata": "TFS",
+            "location": "Tenerife Island",
+            "countryiso2": "ES",
+            "lat": 28.0445,
+            "lon": -16.5725,
+            "alt_feet": 209.0,
+            "alt_meters": 63.7
+        },
+        {
+            "name": "Ruzyn\u011b International Airport",
+            "icao": "LKPR",
+            "iata": "PRG",
+            "location": "Prague",
+            "countryiso2": "CZ",
+            "lat": 50.1008,
+            "lon": 14.26,
+            "alt_feet": 1247.0,
+            "alt_meters": 380.09
+        }
+    ]
+}

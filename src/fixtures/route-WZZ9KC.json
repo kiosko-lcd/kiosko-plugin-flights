@@ -1,0 +1,31 @@
+{
+    "callsign": "WZZ9KC",
+    "number": "9KC",
+    "airline_code": "WZZ",
+    "airport_codes": "LEMG-LHBP",
+    "_airport_codes_iata": "AGP-BUD",
+    "_airports": [
+        {
+            "name": "M\u00e1laga Airport",
+            "icao": "LEMG",
+            "iata": "AGP",
+            "location": "M\u00e1laga",
+            "countryiso2": "ES",
+            "lat": 36.6749,
+            "lon": -4.49911,
+            "alt_feet": 53.0,
+            "alt_meters": 16.15
+        },
+        {
+            "name": "Budapest Ferenc Liszt International Airport",
+            "icao": "LHBP",
+            "iata": "BUD",
+            "location": "Budapest",
+            "countryiso2": "HU",
+            "lat": 47.436901,
+            "lon": 19.2556,
+            "alt_feet": 495.0,
+            "alt_meters": 150.88
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "callsign": "EZY87AD",
+    "number": "87AD",
+    "airline_code": "EZY",
+    "airport_codes": "LHBP-EGMC",
+    "_airport_codes_iata": "BUD-SEN",
+    "_airports": [
+        {
+            "name": "Budapest Ferenc Liszt International Airport",
+            "icao": "LHBP",
+            "iata": "BUD",
+            "location": "Budapest",
+            "countryiso2": "HU",
+            "lat": 47.436901,
+            "lon": 19.2556,
+            "alt_feet": 495.0,
+            "alt_meters": 150.88
+        },
+        {
+            "name": "Southend Airport",
+            "icao": "EGMC",
+            "iata": "SEN",
+            "location": "Southend",
+            "countryiso2": "GB",
+            "lat": 51.5714,
+            "lon": 0.695556,
+            "alt_feet": 49.0,
+            "alt_meters": 14.94
+        }
+    ]
+}

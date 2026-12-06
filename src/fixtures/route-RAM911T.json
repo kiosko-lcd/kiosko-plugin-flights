@@ -1,0 +1,31 @@
+{
+    "callsign": "RAM911T",
+    "number": "911T",
+    "airline_code": "RAM",
+    "airport_codes": "LTFM-GMMN",
+    "_airport_codes_iata": "IST-CMN",
+    "_airports": [
+        {
+            "name": "Istanbul Airport",
+            "icao": "LTFM",
+            "iata": "IST",
+            "location": "Istanbul",
+            "countryiso2": "TR",
+            "lat": 41.263889,
+            "lon": 28.705556,
+            "alt_feet": 302.0,
+            "alt_meters": 92.05
+        },
+        {
+            "name": "Mohammed V International Airport",
+            "icao": "GMMN",
+            "iata": "CMN",
+            "location": "Casablanca",
+            "countryiso2": "MA",
+            "lat": 33.3675,
+            "lon": -7.58997,
+            "alt_feet": 656.0,
+            "alt_meters": 199.95
+        }
+    ]
+}

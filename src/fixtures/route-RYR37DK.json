@@ -1,0 +1,31 @@
+{
+    "callsign": "RYR37DK",
+    "number": "37DK",
+    "airline_code": "RYR",
+    "airport_codes": "LZIB-LEAL",
+    "_airport_codes_iata": "BTS-ALC",
+    "_airports": [
+        {
+            "name": "M. R. \u0160tef\u00e1nik Airport",
+            "icao": "LZIB",
+            "iata": "BTS",
+            "location": "Bratislava",
+            "countryiso2": "SK",
+            "lat": 48.1702,
+            "lon": 17.2127,
+            "alt_feet": 436.0,
+            "alt_meters": 132.89
+        },
+        {
+            "name": "Alicante International Airport",
+            "icao": "LEAL",
+            "iata": "ALC",
+            "location": "Alicante",
+            "countryiso2": "ES",
+            "lat": 38.2822,
+            "lon": -0.558156,
+            "alt_feet": 142.0,
+            "alt_meters": 43.28
+        }
+    ]
+}

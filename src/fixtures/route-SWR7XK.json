@@ -1,0 +1,31 @@
+{
+    "callsign": "SWR7XK",
+    "number": "7XK",
+    "airline_code": "SWR",
+    "airport_codes": "EDDB-LSZH",
+    "_airport_codes_iata": "BER-ZRH",
+    "_airports": [
+        {
+            "name": "Berlin Brandenburg Airport",
+            "icao": "EDDB",
+            "iata": "BER",
+            "location": "Berlin",
+            "countryiso2": "DE",
+            "lat": 52.36222,
+            "lon": 13.50056,
+            "alt_feet": 157.0,
+            "alt_meters": 47.85
+        },
+        {
+            "name": "Z\u00fcrich Airport",
+            "icao": "LSZH",
+            "iata": "ZRH",
+            "location": "Z\u00fcrich",
+            "countryiso2": "CH",
+            "lat": 47.464699,
+            "lon": 8.54917,
+            "alt_feet": 1416.0,
+            "alt_meters": 431.6
+        }
+    ]
+}

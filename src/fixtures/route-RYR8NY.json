@@ -1,0 +1,31 @@
+{
+    "callsign": "RYR8NY",
+    "number": "8NY",
+    "airline_code": "RYR",
+    "airport_codes": "LIRF-LDZA",
+    "_airport_codes_iata": "FCO-ZAG",
+    "_airports": [
+        {
+            "name": "Leonardo Da Vinci (Fiumicino) International Airport",
+            "icao": "LIRF",
+            "iata": "FCO",
+            "location": "Rome",
+            "countryiso2": "IT",
+            "lat": 41.804501,
+            "lon": 12.2508,
+            "alt_feet": 15.0,
+            "alt_meters": 4.57
+        },
+        {
+            "name": "Zagreb Airport",
+            "icao": "LDZA",
+            "iata": "ZAG",
+            "location": "Zagreb",
+            "countryiso2": "HR",
+            "lat": 45.742901,
+            "lon": 16.0688,
+            "alt_feet": 353.0,
+            "alt_meters": 107.59
+        }
+    ]
+}

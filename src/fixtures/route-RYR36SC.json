@@ -1,0 +1,31 @@
+{
+    "callsign": "RYR36SC",
+    "number": "36SC",
+    "airline_code": "RYR",
+    "airport_codes": "LIBP-LEGE",
+    "_airport_codes_iata": "PSR-GRO",
+    "_airports": [
+        {
+            "name": "Pescara International Airport",
+            "icao": "LIBP",
+            "iata": "PSR",
+            "location": "Pescara",
+            "countryiso2": "IT",
+            "lat": 42.431702,
+            "lon": 14.1811,
+            "alt_feet": 48.0,
+            "alt_meters": 14.63
+        },
+        {
+            "name": "Girona Airport",
+            "icao": "LEGE",
+            "iata": "GRO",
+            "location": "Girona",
+            "countryiso2": "ES",
+            "lat": 41.901001,
+            "lon": 2.76055,
+            "alt_feet": 468.0,
+            "alt_meters": 142.65
+        }
+    ]
+}
