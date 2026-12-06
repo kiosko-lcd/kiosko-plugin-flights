@@ -1,7 +1,8 @@
 /**
  * `flights/list`: the planes around, the closest first, one to a row:
  * heading, callsign, altitude and where it is from home; with room, the
- * airline, model and route under it.
+ * airline, model and route under it. With a window, the planes seen through
+ * it are marked with a bar in the accent colour.
  */
 import { defineWidget, drawMore, listLayout, listOptions, t, type Graphics, type Infer, type RenderContext } from '@kiosko/sdk';
 import { demoSky } from './demo.ts';
@@ -32,6 +33,15 @@ function row(g: Graphics, ctx: Ctx, p: Seen, r: { x: number; y: number; w: numbe
   const units = unitsFor(ctx.options.units, ctx.locale);
   const color = altitudeColor(ctx.theme, p);
   const icon = Math.min(r.h * (detailed ? 0.6 : 0.8), size * 1.3);
+  // Seen through the window: a bar in the accent colour at its left, and where it is in that colour too.
+  const seen = !!p.inWindow;
+  const bar = Math.max(2, Math.round(size * 0.16));
+  if (seen) {
+    g.fillStyle = c.accent;
+    g.fillRect(r.x, r.y + r.h * 0.15, bar, r.h * 0.7);
+  }
+  // The room for it only when there is a window.
+  if (p.inWindow !== undefined) r = { ...r, x: r.x + bar * 2, w: r.w - bar * 2 };
   drawPlane(g, r.x + icon * 0.56, r.y + (detailed ? Math.max(icon * 0.56, size * 0.75) : r.h / 2), p.track, icon, color, p);
   const x = r.x + icon * 1.35;
   const w = r.x + r.w - x;
@@ -44,7 +54,7 @@ function row(g: Graphics, ctx: Ctx, p: Seen, r: { x: number; y: number; w: numbe
   const ww = measure(g, ctx, where, size * 0.85);
   const aw = measure(g, ctx, alt, size);
   const roomAlt = w > ww + aw + arrow + size * 4;
-  text(g, ctx, where, r.x + r.w, y1, { size: size * 0.85, color: c.inkDim, align: 'right' });
+  text(g, ctx, where, r.x + r.w, y1, { size: size * 0.85, color: seen ? c.accent : c.inkDim, align: 'right' });
   if (roomAlt) {
     const right = r.x + r.w - ww - size * 0.8;
     text(g, ctx, alt, right - arrow * 1.2, y1, { size, bold: true, color, align: 'right' });
@@ -53,7 +63,7 @@ function row(g: Graphics, ctx: Ctx, p: Seen, r: { x: number; y: number; w: numbe
   const nameW = w - ww - (roomAlt ? aw + arrow * 1.2 + size * 1.6 : size * 0.8);
   text(g, ctx, nameOf(p), x, y1, { size, bold: true, color: c.ink, maxW: nameW });
   if (detailed) {
-    const line = [airlineOf(p), modelOf(p), routeText(p, w > 360)].filter(Boolean).join(' · ');
+    const line = [airlineOf(p), modelOf(p), routeText(p, w > 360, ctx.locale)].filter(Boolean).join(' · ');
     if (line) text(g, ctx, line, x, y1 + detail * 1.35, { size: detail, color: c.inkDim, maxW: w });
   }
 }

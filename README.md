@@ -34,11 +34,24 @@ Your place in **Settings** (or a place of its own in the source's options). Arou
 - **Your adsb.lol key** is a secret field: masked in the editor, never logged, never in an error, and the quota file keeps it apart only by a hash of it.
 - **Nothing runs when nothing shows it**: the source is read only while a widget of the plugin can come on an enabled screen, once for all of them. The alerts with no widget shown are off until you turn them on (below).
 
+## Your window
+
+If you watch the sky from a window, tell the source where it faces: **Settings → Data sources → Planes around you → Your window faces** (north, northeast… or *Other* in degrees, which a compass app held flat against the glass gives you), and **how wide** a piece of sky it shows (100° by default). Then the planes **you can actually see from it** are picked out everywhere:
+
+- the radar draws the window's sector as a soft wedge and dims the planes outside it;
+- *Overhead now* shows the closest plane **seen through the window** first, and says so ("4 km al NE · por tu ventana"); with none in it, the closest of all, as without a window;
+- the list marks them with a bar in the accent colour;
+- the alerts are only for them (**Only those seen from your window**, on by default) and say where to look from it: "por tu ventana, a la izquierda (NE)", or "justo enfrente de tu ventana".
+
+*Seen* means the bearing from your place falls in the sector **and** the plane stands high enough over the horizon: at least **5°** by default (an advanced option), counting the curve of the Earth. An airliner cruising at 11,000 m is 30° up at 19 km, 8° at 80 km and right on 5° at 120 km; a light plane at 1,000 m drops under it 12 km away. Lower than that, buildings and haze hide them. The altitude is the plane's over the sea; your own height isn't counted.
+
+Without a window (the default) nothing changes.
+
 ## Widgets
 
 ### Radar — `flights/radar`
 
-North up, your place in the middle, up to four rings at a round step (5, 10, 20, 50 km…, or miles by the units), and each plane as a small silhouette pointing where it flies (a helicopter as a rotor), with its trail of the last minutes and, room allowing, its callsign and altitude. The colour says how high it is, from the theme: the accent at 1,500 m and below, fading to the ink colour by 7,500 m, dimmer above. The planes move smoothly between answers by their speed and heading (dead reckoning along the great circle), and glide to their real place when a new one comes. On a touch screen, **a tap on a plane** shows its callsign, airline, model, route and altitude at the foot for a minute. *Clear skies* when there is none.
+North up, your place in the middle, up to four rings at a round step (5, 10, 20, 50 km…, or miles by the units), and each plane as a small silhouette pointing where it flies (a helicopter as a rotor), with its trail of the last minutes and, room allowing, its callsign and altitude. With a window, its sector is a soft wedge and the planes outside it step back. The colour says how high it is, from the theme: the accent at 1,500 m and below, fading to the ink colour by 7,500 m, dimmer above. The planes move smoothly between answers by their speed and heading (dead reckoning along the great circle), and glide to their real place when a new one comes. On a touch screen, **a tap on a plane** shows its callsign, airline, model, route and altitude at the foot for a minute. *Clear skies* when there is none.
 
 **Movement**: *Smooth* (twice a second, the default), *Calm* (every two seconds: fewer frames for a slow panel) or *Still* (only when new positions come). And **Show callsign and altitude**, **Show trails**, **Units**.
 
@@ -46,7 +59,7 @@ North up, your place in the middle, up to four rings at a round step (5, 10, 20,
 
 ### Overhead now — `flights/closest`
 
-The plane closest to you, big: airline and callsign, model, altitude (in metres and feet, or as the units say) with an arrow when it climbs or descends, speed, **where it comes from and goes to** ("Barcelona → Madrid", with the airports' codes), and **where to look** ("6 km al NE"). Closest means nearest in a straight line, altitude counted: a plane low and a few kilometres away comes before one right above at 11,000 m. On a touch screen, **a tap brings the next one**.
+The plane closest to you, big: airline and callsign, model, altitude (in metres and feet, or as the units say) with an arrow when it climbs or descends, speed, **where it comes from and goes to** ("Barcelona → Madrid", in your language: "Roma", "Rom", "罗马"; on a narrow tile the airports' codes), and **where to look** ("6 km al NE"). Closest means nearest in a straight line, altitude counted: a plane low and a few kilometres away comes before one right above at 11,000 m. On a touch screen, **a tap brings the next one**.
 
 ![Overhead now](docs/closest.png) ![Small](docs/closest-small.png)
 
@@ -84,6 +97,7 @@ From **Planes overhead (alerts)**, a source of its own made from the planes the 
 | adsb.lol key | Optional, secret. |
 | Your own receiver | Optional: the URL of its `aircraft.json`. |
 | Place | Kiosko's, or one of its own. |
+| Your window faces, how wide, lowest over the horizon | None; 100°; 5° (advanced). See *Your window*. |
 
 ## Tested against
 
@@ -100,13 +114,15 @@ From **Planes overhead (alerts)**, a source of its own made from the planes the 
 - With 487 questions left in the window and four hours to go, it asked every 30 s, as planned; one question per read, whatever the three widgets.
 - **CPU, the whole Kiosko process (painting the 1280×480 page, encoding its frames, the plugin's own process)**: 12.9 % of one core with the radar on *Smooth* (twice a second), 2.5 % on *Still*, each over four minutes. Kiosko's own measure, with the sample data: 28 MB settled for the three widgets, 0.1 % of a core to paint them.
 
+With a window (0.1.1, the same evening): facing east, nothing to the east stood 5° over the horizon (the arrivals to Alicante 45 km off at 1,250 m are under 2°), so everything stepped back and *Overhead now* showed the closest of all; facing northwest, the two airliners cruising 66 and 72 km off (8°) were picked out on the radar, first in *Overhead now* ("66 km al NO · por tu ventana") and marked in the list.
+
 Only near Molina, and only one evening: a busy sky (a few hundred planes in 150 km) wasn't tried live.
 
 ## Credits and licences
 
 - **ADS-B data**: [adsb.lol](https://adsb.lol), under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The widgets credit it as "ADS-B: adsb.lol (ODbL)" ("adsb.lol" on a small tile).
 - **Routes and airline names**: the [Virtual Radar Server standing data](https://github.com/vradarserver/standing-data), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), served by adsb.lol.
-- **Aircraft model names**: written for the plugin.
+- **Aircraft model names**, and **towns in each language** (the route data names them in English only; a table of the usual ones in Spanish, German and Chinese, the rest keep the route data's name): written for the plugin.
 
 See NOTICE.
 

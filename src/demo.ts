@@ -1,11 +1,13 @@
 /**
  * The sample sky of the gallery, the editor and docs/: a Friday evening
  * over Madrid, with the kind of traffic it has (arrivals to Barajas,
- * overflights to the Canaries and the Mediterranean, a police helicopter).
+ * overflights to the Canaries and the Mediterranean, a police helicopter),
+ * seen from a home whose window faces east.
  * Made up: real airlines and airports, invented flights and positions.
  */
 import { bearingDeg, destination, distanceKm, norm360 } from './geo.ts';
 import type { Airport, Plane, SkyData, TrailPoint } from './types.ts';
+import { DEFAULT_ELEVATION, DEFAULT_WIDTH } from './window.ts';
 
 export const DEMO_HOME = { lat: 40.4168, lon: -3.7038 };
 
@@ -75,5 +77,5 @@ export function demoSky(now: number): SkyData {
     if (s.route) p.route = { from: s.route[0], to: s.route[1] };
     return p;
   }).sort((a, b) => a.distKm - b.distKm);
-  return { place: { latitude: DEMO_HOME.lat, longitude: DEMO_HOME.lon, name: 'Madrid' }, radiusKm: 40, planes, at: now, feeds: { adsblol: { okAt: now - 2000, nextAt: now + 170_000 } } };
+  return { place: { latitude: DEMO_HOME.lat, longitude: DEMO_HOME.lon, name: 'Madrid' }, radiusKm: 40, planes, at: now, feeds: { adsblol: { okAt: now - 2000, nextAt: now + 170_000 } }, window: { facing: 90, width: DEFAULT_WIDTH, minElevation: DEFAULT_ELEVATION } };
 }

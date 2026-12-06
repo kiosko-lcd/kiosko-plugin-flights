@@ -23,6 +23,7 @@ import { demoSky } from './demo.ts';
 import { SOURCE } from './source.ts';
 import type { SkyData } from './types.ts';
 import { unitsOption } from './watch.ts';
+import { inSector, type SkyWindow } from './window.ts';
 
 const can = (c: string) => !!(sdk as { hasCapability?: (c: string) => boolean }).hasCapability?.(c);
 
@@ -99,23 +100,77 @@ export function radarLayout(box: sdk.Box, sky: SkyData, now: number, view: View)
   return { cx, cy, R, scale, foot, planes };
 }
 
-function drawRings(g: Graphics, ctx: Ctx, L0: RadarLayout, radiusKm: number, unitKm: number, unitName: string) {
+type Rect = { x: number; y: number; w: number; h: number };
+const overlaps = (r: Rect, q: Rect) => r.x < q.x + q.w && q.x < r.x + r.w && r.y < q.y + q.h && q.y < r.y + r.h;
+
+/** Canvas angle (radians, 0 to the right, clockwise) of a compass bearing. */
+const canvasAngle = (bearing: number) => ((bearing - 90) * Math.PI) / 180;
+
+/** The window's sector: a soft wedge in the theme's accent, its edges a little stronger. */
+function drawWindow(g: Graphics, ctx: Ctx, L0: RadarLayout, w: SkyWindow) {
+  const c = ctx.theme.colors;
+  const a0 = canvasAngle(w.facing - w.width / 2);
+  const a1 = canvasAngle(w.facing + w.width / 2);
+  g.save();
+  g.beginPath();
+  g.moveTo(L0.cx, L0.cy);
+  g.arc(L0.cx, L0.cy, L0.R, a0, a1);
+  g.closePath();
+  g.fillStyle = alpha(c.accent, 0.08);
+  g.fill();
+  g.strokeStyle = alpha(c.accent, 0.35);
+  g.lineWidth = Math.max(1, L0.R / 180);
+  g.beginPath();
+  g.moveTo(L0.cx + Math.cos(a0) * L0.R, L0.cy + Math.sin(a0) * L0.R);
+  g.lineTo(L0.cx, L0.cy);
+  g.lineTo(L0.cx + Math.cos(a1) * L0.R, L0.cy + Math.sin(a1) * L0.R);
+  g.stroke();
+  g.restore();
+}
+
+/**
+ * The rings' distances, drawn last, where they hide nothing: on one of four
+ * diagonals, the first whose labels touch no plane, no plane's label and
+ * (if it can) not the window; none if every diagonal is taken.
+ */
+function drawRingLabels(g: Graphics, ctx: Ctx, L0: RadarLayout, radiusKm: number, unitKm: number, unitName: string, taken: Rect[], w: SkyWindow | undefined) {
+  if (L0.R < 120) return;
+  const step = ringStep(radiusKm, unitKm);
+  const size = Math.max(8, Math.min(14, L0.R * 0.075));
+  const rings: { label: string; r: number }[] = [];
+  for (let d = step; d < radiusKm - 1e-6; d += step) {
+    const v = d / unitKm;
+    rings.push({ label: `${Number.isInteger(v) ? v : v.toFixed(1)} ${unitName}`, r: d * L0.scale });
+  }
+  if (!rings.length) return;
+  const at = (bearing: number) =>
+    rings.map(({ label, r }) => {
+      const a = canvasAngle(bearing);
+      const width = measure(g, ctx, label, size);
+      const x = L0.cx + Math.cos(a) * r + (Math.cos(a) >= 0 ? 3 : -3 - width);
+      const y = L0.cy + Math.sin(a) * r + (Math.sin(a) >= 0 ? size + 2 : -3);
+      return { label, x, y, rect: { x, y: y - size * 0.85, w: width, h: size } };
+    });
+  const candidates = [45, 135, 225, 315].sort((a, b) => Number(!!w && inSector(a, w)) - Number(!!w && inSector(b, w)));
+  for (const bearing of candidates) {
+    const labels = at(bearing);
+    if (labels.some((l) => taken.some((q) => overlaps(l.rect, q)))) continue;
+    for (const l of labels) text(g, ctx, l.label, l.x, l.y, { size, color: ctx.theme.colors.inkFaint });
+    return;
+  }
+}
+
+function drawRings(g: Graphics, ctx: Ctx, L0: RadarLayout, radiusKm: number, unitKm: number) {
   const c = ctx.theme.colors;
   const step = ringStep(radiusKm, unitKm);
   g.save();
   g.strokeStyle = c.surfaceEdge === c.surface ? c.inkFaint : alpha(c.inkFaint, 0.9);
   g.lineWidth = Math.max(1, L0.R / 160);
-  const labelSize = Math.max(8, Math.min(14, L0.R * 0.075));
   for (let d = step; d <= radiusKm + 1e-6; d += step) {
     const r = d * L0.scale;
     g.beginPath();
     g.arc(L0.cx, L0.cy, r, 0, Math.PI * 2);
     g.stroke();
-    if (L0.R >= 120 && d < radiusKm - 1e-6) {
-      const a = (-45 * Math.PI) / 180;
-      const v = d / unitKm;
-      text(g, ctx, `${Number.isInteger(v) ? v : v.toFixed(1)} ${unitName}`, L0.cx + Math.cos(a) * r + 3, L0.cy + Math.sin(a) * r - 3, { size: labelSize, color: c.inkFaint });
-    }
   }
   // The edge of the circle, if no ring fell on it.
   if (Math.abs(radiusKm / step - Math.round(radiusKm / step)) > 1e-6) {
@@ -201,7 +256,10 @@ export const radar = defineWidget({
     const view = (ctx.view as View) ?? undefined;
     const lay = radarLayout(box, sky, ctx.now, view);
     const picked = view ? lay.planes.find((p) => p.hex === view.hex) : undefined;
-    drawRings(g, ctx, lay, sky.radiusKm, unitKm, unitName);
+    if (sky.window) drawWindow(g, ctx, lay, sky.window);
+    drawRings(g, ctx, lay, sky.radiusKm, unitKm);
+    // With a window, the planes it doesn't show step back.
+    const dim = (p: Seen) => !!sky.window && !p.inWindow && p !== picked;
 
     // Inside the circle only.
     g.save();
@@ -221,7 +279,7 @@ export const radar = defineWidget({
           const b = toXY(home, back);
           pts.unshift({ x: lay.cx + b.x * lay.scale, y: lay.cy - b.y * lay.scale });
         }
-        const color = altitudeColor(ctx.theme, p);
+        const color = dim(p) ? alpha(altitudeColor(ctx.theme, p), 0.45) : altitudeColor(ctx.theme, p);
         g.lineWidth = Math.max(1, glyph * 0.12);
         g.lineCap = 'round';
         for (let i = 1; i < pts.length; i++) {
@@ -236,7 +294,7 @@ export const radar = defineWidget({
     g.restore();
     // The planes, the highest first, so the low ones (the ones to look at) are on top.
     const order = [...lay.planes].sort((a, b) => (b.altFt ?? 0) - (a.altFt ?? 0));
-    for (const p of order) drawPlane(g, p.x, p.y, p.track, p === picked ? glyph * 1.3 : glyph, altitudeColor(ctx.theme, p), p);
+    for (const p of order) drawPlane(g, p.x, p.y, p.track, p === picked ? glyph * 1.3 : glyph, dim(p) ? alpha(altitudeColor(ctx.theme, p), 0.45) : altitudeColor(ctx.theme, p), p);
     if (picked) {
       g.strokeStyle = c.accent;
       g.lineWidth = Math.max(1.5, glyph * 0.1);
@@ -244,21 +302,23 @@ export const radar = defineWidget({
       g.arc(picked.x, picked.y, glyph * 0.95, 0, Math.PI * 2);
       g.stroke();
     }
-    // Labels: the nearest first, none over another or over a plane.
+    // Labels: the picked one, those seen through the window, then the nearest; none over another or over a plane.
+    const taken: Rect[] = lay.planes.map((p) => ({ x: p.x - glyph / 2, y: p.y - glyph / 2, w: glyph, h: glyph }));
     if (ctx.options.showLabels && lay.R >= 75) {
       const size = Math.max(9, Math.min(16, lay.R * 0.065));
-      const taken: { x: number; y: number; w: number; h: number }[] = lay.planes.map((p) => ({ x: p.x - glyph / 2, y: p.y - glyph / 2, w: glyph, h: glyph }));
-      for (const p of picked ? [picked, ...lay.planes.filter((q) => q !== picked)] : lay.planes) {
+      const first = (p: Seen) => (p === picked ? 0 : sky.window && p.inWindow ? 1 : 2);
+      for (const p of [...lay.planes].sort((a, b) => first(a) - first(b))) {
         const label = lay.R >= 150 || p === picked ? [nameOf(p), altitudeShort(p.altFt, units, ctx.locale)].filter(Boolean).join(' · ') : nameOf(p);
         const w = measure(g, ctx, label, size);
         const left = p.x + glyph * 0.7 + w > box.x + box.w;
         const r = { x: left ? p.x - glyph * 0.7 - w : p.x + glyph * 0.7, y: p.y - size * 0.55, w, h: size * 1.1 };
         if (r.x < box.x || r.y < box.y || r.y + r.h > box.y + box.h - size) continue;
-        if (taken.some((q) => r.x < q.x + q.w && q.x < r.x + r.w && r.y < q.y + q.h && q.y < r.y + r.h)) continue;
+        if (taken.some((q) => overlaps(r, q))) continue;
         taken.push(r);
-        text(g, ctx, label, r.x, p.y + size * 0.36, { size, color: p === picked ? c.ink : c.inkDim });
+        text(g, ctx, label, r.x, p.y + size * 0.36, { size, color: p === picked || (sky.window && p.inWindow) ? c.ink : dim(p) ? c.inkFaint : c.inkDim });
       }
     }
+    drawRingLabels(g, ctx, lay, sky.radiusKm, unitKm, unitName, taken, sky.window);
 
     // Nothing in the circle: said quietly in the middle.
     if (!lay.planes.length) {
@@ -269,7 +329,7 @@ export const radar = defineWidget({
     // The picked plane's line, at the foot.
     if (picked && lay.foot) {
       const y = box.y + box.h - lay.foot * 0.3;
-      const line = [nameOf(picked), airlineOf(picked), modelOf(picked), routeText(picked, false), altitude(picked.altFt, units, ctx.locale, picked.ground)].filter(Boolean).join(' · ');
+      const line = [nameOf(picked), airlineOf(picked), modelOf(picked), routeText(picked, false, ctx.locale), altitude(picked.altFt, units, ctx.locale, picked.ground)].filter(Boolean).join(' · ');
       const size = fit(g, ctx, line, box.w, Math.round(lay.foot * 0.62), 8);
       text(g, ctx, line, box.x + box.w / 2, y, { size, color: c.ink, align: 'center', maxW: box.w });
     }

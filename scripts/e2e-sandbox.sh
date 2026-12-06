@@ -7,14 +7,15 @@
 # Kiosko spent with the radar moving and with it still (in $E2E_OUT, or the
 # sandbox's out/).
 #
-#   scripts/e2e-sandbox.sh <kiosko checkout> <port> <lat> <lon> [minutes per phase, default 3]
+#   scripts/e2e-sandbox.sh <kiosko checkout> <port> <lat> <lon> [minutes per phase, default 3] [window: n, ne, e…]
 #
 # It asks adsb.lol at the pace its quota allows (one question every few
 # minutes without a key). Run it under a memory cap:
 #   systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 scripts/e2e-sandbox.sh …
 set -euo pipefail
 [ $# -ge 4 ] || { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
-kiosko="$(cd "$1" && pwd)"; port="$2"; lat="$3"; lon="$4"; minutes="${5:-3}"
+kiosko="$(cd "$1" && pwd)"; port="$2"; lat="$3"; lon="$4"; minutes="${5:-3}"; window="${6:-}"
+winjson=""; [ -z "$window" ] || winjson=", \"window\": \"$window\""
 plugin="$(cd "$(dirname "$0")/.." && pwd)"
 dir="$(mktemp -d "${TMPDIR:-/tmp}/flights-e2e-XXXXXX")"
 out="${E2E_OUT:-$dir/out}"; mkdir -p "$out"
@@ -26,7 +27,7 @@ config() { # $1: the radar's motion
   "version": 1, "locale": "es", "theme": "midnight",
   "location": { "latitude": $lat, "longitude": $lon, "name": "e2e" },
   "sources": {
-    "flights/sky": { "radiusKm": 120 },
+    "flights/sky": { "radiusKm": 120$winjson },
     "flights/overhead": { "background": true, "maxDistanceKm": 50, "maxAltitude": 15000, "cooldownMs": 3600000 }
   },
   "screens": [{

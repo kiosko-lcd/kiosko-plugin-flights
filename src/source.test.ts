@@ -26,7 +26,7 @@ test('one question to adsb.lol around the rounded place, a polite User-Agent, th
   assert.equal(api.length, 1);
   // 38.054, -1.207 goes out as 38.05, -1.21; 100 km + the 30 km margin, widened for the rounding: 71 NM.
   assert.equal(api[0]!.url.pathname, '/v2/point/38.05/-1.21/71');
-  assert.match(api[0]!.headers['user-agent']!, /^kiosko-plugin-flights\/0\.1\.0 Kiosko \(\+https:\/\/kioskolcd\.dev\)$/);
+  assert.match(api[0]!.headers['user-agent']!, /^kiosko-plugin-flights\/0\.1\.1 Kiosko \(\+https:\/\/kioskolcd\.dev\)$/);
   assert.equal(api[0]!.headers['x-api-key'], undefined);
   assert.equal(sky.planes.length, 9);
   assert.deepEqual(sky.planes.map((p) => p.distKm), [...sky.planes.map((p) => p.distKm)].sort((a, b) => a - b), 'nearest first');

@@ -24,6 +24,7 @@ import { afterAnswer, afterFailure, afterRefusal, nextAt, type Budget } from './
 import { demoSky } from './demo.ts';
 import { blurPlace, deadReckon, distanceKm, type LatLon } from './geo.ts';
 import { paintedAt } from './motion.ts';
+import { windowOf, windowOptions } from './window.ts';
 import { flushDue, forgetStore, keep, loadCached } from './store.ts';
 import { L } from './i18n.ts';
 import { mergeFeeds, parseAircraft } from './readsb.ts';
@@ -92,6 +93,7 @@ export const skyOptions = t.object({
       'readsb、dump1090-fa 或 tar1090 接收器的 aircraft.json（一個 RTL-SDR 接收棒加天線即可）。每次更新都會讀取，並與 adsb.lol 合併：每架飛機取最新位置。',
     ),
   }),
+  ...windowOptions,
   ...locationOptions(),
 });
 
@@ -153,6 +155,8 @@ export async function readSky(ctx: { options: SkyOptions; location?: { latitude:
   const k = kept;
   const http = httpOf(deps.fetch, now);
   let changed = !k.last;
+  const window = windowOf(o);
+  if (JSON.stringify(window) !== JSON.stringify(k.last?.window)) changed = true;
   flushDue(now);
 
   // adsb.lol, when its quota allows.
@@ -228,7 +232,7 @@ export async function readSky(ctx: { options: SkyOptions; location?: { latitude:
   if (!changed && k.last) return k.last;
   planes = withRoutes(continueFrom(k.last?.planes ?? [], planes, now), routes).sort((a, b) => a.distKm - b.distKm);
   const name = place.name;
-  k.last = { place: { latitude: home.lat, longitude: home.lon, ...(name ? { name } : {}) }, radiusKm, planes, at: now, feeds: structuredClone(k.feeds) };
+  k.last = { place: { latitude: home.lat, longitude: home.lon, ...(name ? { name } : {}) }, radiusKm, planes, at: now, feeds: structuredClone(k.feeds), ...(window ? { window } : {}) };
   return k.last;
 }
 

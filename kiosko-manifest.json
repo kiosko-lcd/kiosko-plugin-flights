@@ -9,7 +9,7 @@
     "zh-Hans": "头顶航班",
     "zh-Hant": "頭頂航班"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": {
     "en": "The planes passing over your place, live: a radar with their heading, altitude and trail; the closest one in big letters with its airline, model, altitude and where it comes from and goes to; a list of the nearest; and an alert to look out of the window when one passes low and close. From adsb.lol’s open ADS-B network, with no key, and your own receiver if you have one.",
     "es": "Los aviones que pasan sobre tu casa, en directo: un radar con su rumbo, altura y estela; el más cercano en grande con su aerolínea, modelo, altura y de dónde viene y adónde va; una lista de los más cercanos; y un aviso para mirar por la ventana cuando pasa uno bajo y cerca. De la red ADS-B abierta de adsb.lol, sin clave, y de tu propio receptor si lo tienes.",
@@ -584,6 +584,10 @@
           "useAdsbLol": true,
           "apiKey": "",
           "receiverUrl": "",
+          "window": "none",
+          "windowDegrees": 90,
+          "windowWidth": 100,
+          "windowElevation": 5,
           "latitude": 0,
           "longitude": 0,
           "placeName": ""
@@ -687,6 +691,189 @@
             "x-risk": "network",
             "type": "string"
           },
+          "window": {
+            "title": "Your window faces",
+            "description": "The planes you can see from it are highlighted, the closest one shown first, and the alerts can be only for them. None: all alike.",
+            "default": "none",
+            "x-ui": {
+              "label": {
+                "en": "Your window faces",
+                "es": "Tu ventana da al",
+                "de": "Dein Fenster zeigt nach",
+                "zh-Hans": "你的窗户朝向",
+                "zh-Hant": "你的窗戶朝向"
+              },
+              "help": {
+                "en": "The planes you can see from it are highlighted, the closest one shown first, and the alerts can be only for them. None: all alike.",
+                "es": "Los aviones que se ven desde ella se destacan, el más cercano de ellos sale primero y los avisos pueden ser solo para ellos. Ninguna: todos por igual.",
+                "de": "Die Flugzeuge, die du von dort siehst, werden hervorgehoben, das nächste davon zuerst gezeigt, und die Hinweise können sich auf sie beschränken. Keins: alle gleich.",
+                "zh-Hans": "从窗户能看到的飞机会被突出显示，其中最近的一架优先显示，提醒也可以只针对它们。无：一视同仁。",
+                "zh-Hant": "從窗戶能看到的飛機會被突顯，其中最近的一架優先顯示，提醒也可以只針對它們。無：一視同仁。"
+              },
+              "labels": {
+                "none": {
+                  "en": "No window",
+                  "es": "Ninguna",
+                  "de": "Kein Fenster",
+                  "zh-Hans": "不设置",
+                  "zh-Hant": "不設定"
+                },
+                "n": {
+                  "en": "North",
+                  "es": "Norte",
+                  "de": "Norden",
+                  "zh-Hans": "北",
+                  "zh-Hant": "北"
+                },
+                "ne": {
+                  "en": "Northeast",
+                  "es": "Noreste",
+                  "de": "Nordosten",
+                  "zh-Hans": "东北",
+                  "zh-Hant": "東北"
+                },
+                "e": {
+                  "en": "East",
+                  "es": "Este",
+                  "de": "Osten",
+                  "zh-Hans": "东",
+                  "zh-Hant": "東"
+                },
+                "se": {
+                  "en": "Southeast",
+                  "es": "Sureste",
+                  "de": "Südosten",
+                  "zh-Hans": "东南",
+                  "zh-Hant": "東南"
+                },
+                "s": {
+                  "en": "South",
+                  "es": "Sur",
+                  "de": "Süden",
+                  "zh-Hans": "南",
+                  "zh-Hant": "南"
+                },
+                "sw": {
+                  "en": "Southwest",
+                  "es": "Suroeste",
+                  "de": "Südwesten",
+                  "zh-Hans": "西南",
+                  "zh-Hant": "西南"
+                },
+                "w": {
+                  "en": "West",
+                  "es": "Oeste",
+                  "de": "Westen",
+                  "zh-Hans": "西",
+                  "zh-Hant": "西"
+                },
+                "nw": {
+                  "en": "Northwest",
+                  "es": "Noroeste",
+                  "de": "Nordwesten",
+                  "zh-Hans": "西北",
+                  "zh-Hant": "西北"
+                },
+                "degrees": {
+                  "en": "Other (in degrees)",
+                  "es": "Otra (en grados)",
+                  "de": "Andere (in Grad)",
+                  "zh-Hans": "其他（以度数表示）",
+                  "zh-Hant": "其他（以度數表示）"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "n",
+              "ne",
+              "e",
+              "se",
+              "s",
+              "sw",
+              "w",
+              "nw",
+              "degrees"
+            ]
+          },
+          "windowDegrees": {
+            "title": "Window direction, in degrees",
+            "description": "Only with \"Other\": from north, clockwise (90° east, 180° south). A compass app on the phone, held flat against the glass, says it.",
+            "default": 90,
+            "x-ui": {
+              "label": {
+                "en": "Window direction, in degrees",
+                "es": "Dirección de la ventana, en grados",
+                "de": "Richtung des Fensters, in Grad",
+                "zh-Hans": "窗户方向（度）",
+                "zh-Hant": "窗戶方向（度）"
+              },
+              "help": {
+                "en": "Only with \"Other\": from north, clockwise (90° east, 180° south). A compass app on the phone, held flat against the glass, says it.",
+                "es": "Solo con «Otra»: desde el norte, en el sentido de las agujas del reloj (90° este, 180° sur). Te lo dice la brújula del móvil apoyada en el cristal.",
+                "de": "Nur mit „Andere“: von Norden im Uhrzeigersinn (90° Osten, 180° Süden). Die Kompass-App des Handys, flach an die Scheibe gehalten, zeigt es an.",
+                "zh-Hans": "仅在选择“其他”时使用：从正北顺时针计（90° 为东，180° 为南）。把手机贴在玻璃上，用指南针应用即可测得。",
+                "zh-Hant": "僅在選擇「其他」時使用：從正北順時針計（90° 為東，180° 為南）。把手機貼在玻璃上，用指南針 App 即可測得。"
+              },
+              "unit": "°"
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359
+          },
+          "windowWidth": {
+            "title": "How wide the window shows",
+            "description": "The angle of sky you see from where you usually stand. 100° is a wide window seen from a little inside the room.",
+            "default": 100,
+            "x-ui": {
+              "label": {
+                "en": "How wide the window shows",
+                "es": "Cuánto cielo abarca la ventana",
+                "de": "Wie viel Himmel das Fenster zeigt",
+                "zh-Hans": "窗户可见范围",
+                "zh-Hant": "窗戶可見範圍"
+              },
+              "help": {
+                "en": "The angle of sky you see from where you usually stand. 100° is a wide window seen from a little inside the room.",
+                "es": "El ángulo de cielo que ves desde donde sueles estar. 100° es una ventana amplia vista desde un poco dentro de la habitación.",
+                "de": "Der Winkel des Himmels, den du von deinem üblichen Platz aus siehst. 100° ist ein breites Fenster, von etwas weiter im Zimmer gesehen.",
+                "zh-Hans": "你平时所在位置能看到的天空角度。100° 相当于从房间里稍远处看一扇宽窗。",
+                "zh-Hant": "你平時所在位置能看到的天空角度。100° 相當於從房間裡稍遠處看一扇寬窗。"
+              },
+              "unit": "°",
+              "step": 10
+            },
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 180
+          },
+          "windowElevation": {
+            "title": "Lowest over the horizon",
+            "description": "Planes lower in the sky than this hide behind buildings and haze. 5°: an airliner cruising 120 km away is right on it.",
+            "default": 5,
+            "x-ui": {
+              "label": {
+                "en": "Lowest over the horizon",
+                "es": "Altura mínima sobre el horizonte",
+                "de": "Mindesthöhe über dem Horizont",
+                "zh-Hans": "离地平线最低角度",
+                "zh-Hant": "離地平線最低角度"
+              },
+              "help": {
+                "en": "Planes lower in the sky than this hide behind buildings and haze. 5°: an airliner cruising 120 km away is right on it.",
+                "es": "Los aviones más bajos en el cielo se esconden tras edificios y bruma. 5°: un avión en crucero a 120 km está justo en el límite.",
+                "de": "Tiefer stehende Flugzeuge verschwinden hinter Gebäuden und Dunst. 5°: ein Verkehrsflugzeug im Reiseflug in 120 km Entfernung liegt genau an der Grenze.",
+                "zh-Hans": "低于此角度的飞机会被建筑和雾霾遮挡。5°：120 公里外巡航的客机恰好在这个界限上。",
+                "zh-Hant": "低於此角度的飛機會被建築和霧霾遮擋。5°：120 公里外巡航的客機恰好在這個界限上。"
+              },
+              "advanced": true,
+              "unit": "°"
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 45
+          },
           "latitude": {
             "title": "Latitude",
             "description": "Leave latitude and longitude at 0 to use the place in Settings.",
@@ -787,6 +974,7 @@
           "maxAltitude": 4000,
           "cooldownMs": 3600000,
           "includeEmergencies": true,
+          "onlyWindow": true,
           "quietStart": "",
           "quietEnd": "",
           "units": "auto"
@@ -888,6 +1076,28 @@
                 "de": "Ein Flugzeug irgendwo im Radarkreis mit Transpondercode 7700 (Notfall), 7600 (Funkausfall) oder 7500 (Entführung).",
                 "zh-Hans": "雷达圆圈内任何飞机发出 7700（紧急情况）、7600（无线电失效）或 7500（非法干扰）应答码。",
                 "zh-Hant": "雷達圓圈內任何飛機發出 7700（緊急情況）、7600（無線電失效）或 7500（非法干擾）答詢碼。"
+              }
+            },
+            "type": "boolean"
+          },
+          "onlyWindow": {
+            "title": "Only those seen from your window",
+            "description": "When the source knows where your window faces (Planes around you → Your window faces). Emergencies alert wherever they are.",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Only those seen from your window",
+                "es": "Solo los que se ven por tu ventana",
+                "de": "Nur die, die du vom Fenster aus siehst",
+                "zh-Hans": "只提醒窗外可见的",
+                "zh-Hant": "只提醒窗外可見的"
+              },
+              "help": {
+                "en": "When the source knows where your window faces (Planes around you → Your window faces). Emergencies alert wherever they are.",
+                "es": "Cuando la fuente sabe hacia dónde da tu ventana (Aviones a tu alrededor → Tu ventana da al). Las emergencias avisan estén donde estén.",
+                "de": "Wenn die Quelle weiß, wohin dein Fenster zeigt (Flugzeuge um dich → Dein Fenster zeigt nach). Notfälle melden sich überall.",
+                "zh-Hans": "前提是数据源知道你的窗户朝向（你周围的飞机 → 你的窗户朝向）。紧急情况无论在哪都会提醒。",
+                "zh-Hant": "前提是資料來源知道你的窗戶朝向（你周圍的飛機 → 你的窗戶朝向）。緊急情況無論在哪都會提醒。"
               }
             },
             "type": "boolean"
