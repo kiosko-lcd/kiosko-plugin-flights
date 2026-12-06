@@ -23,8 +23,9 @@ as served by adsb.lol (https://vrs-standing-data.adsb.lol). src/tables.ts
 holds the names of 125 airlines taken from it (scripts/tables.ts), a few
 shortened by hand.
 
-The aircraft model names in src/tables.ts (151 ICAO type designators) were
-written for this plugin.
+The aircraft model names in src/tables.ts (151 ICAO type designators) and
+the towns' names in Spanish, German and Chinese in src/cities.ts (the usual
+exonyms of about 120 towns) were written for this plugin.
 
 Recorded answers
 ----------------

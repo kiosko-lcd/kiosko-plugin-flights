@@ -1,6 +1,6 @@
 {
   "name": "kiosko-plugin-flights",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The planes passing over your place, live, on the panel: a radar with their heading, altitude and trail, the closest one in big letters with its airline, model and where it comes from and goes to, a list of the nearest, and an alert to look out of the window when one passes low and close. From adsb.lol's open ADS-B network (ODbL), with no key, and your own readsb/dump1090 receiver if you have one.",
   "type": "module",
   "license": "MIT",
