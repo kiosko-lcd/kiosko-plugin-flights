@@ -3,12 +3,12 @@
 // nothing changed), the nearest airport found from a box of whole degrees
 // and kept, an unknown code (204), and what it shows when a read fails.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { createHttp } from '@kiosko/sdk';
-import { boxOf, codesOf, forgetAirport, http, KEEP_LAST_MS, parseStations, pickNearest, readAirport, shortName } from './airport-source.ts';
+import { boxesOf, codesOf, forgetAirport, http, KEEP_LAST_MS, nearOf, parseStations, pickNearest, readAirport, shortName, STATIONS_KEEP_MS } from './airport-source.ts';
 import { forgetStore } from './store.ts';
 import { AGENT } from './version.ts';
 
@@ -76,7 +76,7 @@ test('a code with no reports (204) is said so; the others are shown', async () =
 
 test('none typed: the nearest to the place, from a box of whole degrees (never the place), kept a month and across restarts', async () => {
   // Madrid's degree and the ones round it.
-  assert.deepEqual(boxOf(MADRID, 1), [39, -5, 42, -2]);
+  assert.deepEqual(boxesOf(MADRID, 1), [[39, -5, 42, -2]]);
   const near = parseStations(JSON.parse(fx('stationinfo-madrid.json')));
   assert.equal(near.length, 6);
   // Cuatro Vientos is closer to the centre, Barajas the main airport: Barajas.
@@ -104,6 +104,46 @@ test('none typed: the nearest to the place, from a box of whole degrees (never t
   // Nowhere near any: a wider box, then nothing.
   const p = api({ [`${API}/stationinfo?bbox=-1,-31,2,-28&format=json`]: { status: 204 }, [`${API}/stationinfo?bbox=-3,-33,4,-26&format=json`]: { status: 204 } });
   assert.deepEqual(await readAirport({ options: { airports: [] } as never, location: { latitude: 0.5, longitude: -29.5 }, now: p.now }), { stations: [], at: p.now, nearest: true, noneNear: true });
+});
+
+test('across the 180th meridian: a box each side, so the airport over the line is found', async () => {
+  // Savusavu (Fiji), a few km west of the line; Matei, on Taveuni, just east of it (a station made for the test).
+  const place = { latitude: -16.8, longitude: 179.9 };
+  assert.deepEqual(boxesOf(place, 1), [[-18, 178, -15, 180], [-18, -180, -15, -179]]);
+  assert.deepEqual(boxesOf({ latitude: -16.7, longitude: -179.9 }, 1), [[-18, -180, -15, -178], [-18, 179, -15, 180]]);
+  assert.deepEqual(boxesOf({ latitude: 0.5, longitude: -29.5 }, 3), [[-3, -33, 4, -26]]);
+  const matei = JSON.stringify([{ icaoId: 'NFNM', site: 'Matei', lat: -16.69, lon: -179.88, priority: 3, siteType: ['METAR'] }]);
+  const p = api({
+    [`${API}/stationinfo?bbox=-18,178,-15,180&format=json`]: { status: 204 },
+    [`${API}/stationinfo?bbox=-18,-180,-15,-179&format=json`]: { body: matei },
+    [`${API}/metar?ids=NFNM&format=json`]: { status: 204 },
+    [`${API}/taf?ids=NFNM&format=json`]: { status: 204 },
+  });
+  const d = await readAirport({ options: { airports: [] } as never, location: place, now: p.now });
+  assert.deepEqual([d.stations[0]?.id, Math.round(d.stations[0]?.distKm ?? 0)], ['NFNM', 26]);
+});
+
+test('the stations kept on disk are checked: a broken, timeless or hand-edited file is asked again, never trusted', async () => {
+  const now = Date.parse('2026-12-08T00:10:00Z');
+  const lemd = { id: 'LEMD', name: 'Madrid', lat: 40.47, lon: -3.56, priority: 0, taf: true };
+  assert.deepEqual(nearOf({ '39,-5,42,-2': { stations: [lemd, { id: 'x' }, null], at: now - 1000 } }, now), { '39,-5,42,-2': { stations: [lemd], at: now - 1000 } });
+  for (const bad of [null, [], 'x', { '39,-5,42,-2': { stations: [lemd] } }, { '39,-5,42,-2': { stations: 'x', at: now } }, { '39,-5,42,-2': { stations: [lemd], at: now + 30 * 86_400_000 } }, { '39,-5,42,-2': { stations: [lemd], at: now - STATIONS_KEEP_MS - 1 } }, { '../x': { stations: [lemd], at: now } }])
+    assert.deepEqual(nearOf(bad, now), {}, JSON.stringify(bad));
+  // A file with no time in it (it would never have been asked again) and nonsense for stations: asked again, and Barajas found.
+  const dir = mkdtempSync(join(tmpdir(), 'flights-airport-'));
+  try {
+    writeFileSync(join(dir, 'airports-near.json'), JSON.stringify({ '39,-5,42,-2': { stations: 'x' } }));
+    const p = api({
+      [`${API}/stationinfo?bbox=39,-5,42,-2&format=json`]: { body: fx('stationinfo-madrid.json') },
+      [`${API}/metar?ids=LEMD&format=json`]: { body: pick('metar-worldwide.json', ['LEMD']) },
+      [`${API}/taf?ids=LEMD&format=json`]: { body: pick('taf-worldwide.json', ['LEMD']) },
+    });
+    const d = await readAirport({ options: { airports: [] } as never, location: MADRID, now: p.now, cacheDir: dir });
+    assert.equal(d.stations[0]!.id, 'LEMD');
+    assert.ok(p.asked.some((a) => a.url.includes('stationinfo')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a read that fails keeps the last answer for a while, says why without the address, and rests when asked to', async () => {

@@ -87,11 +87,43 @@ interface NearStation {
   taf: boolean;
 }
 
-/** The box of whole degrees around a place, `r` degrees out: what is asked instead of the place. */
-export function boxOf(p: { latitude: number; longitude: number }, r: number): [number, number, number, number] {
+type Box = [number, number, number, number];
+
+/**
+ * The box of whole degrees around a place, `r` degrees out: what is asked
+ * instead of the place. Across the 180th meridian (Fiji, the Aleutians,
+ * Chukotka) two boxes, one each side, so the airports over the line count too.
+ */
+export function boxesOf(p: { latitude: number; longitude: number }, r: number): Box[] {
   const la = Math.floor(p.latitude);
   const lo = Math.floor(p.longitude);
-  return [Math.max(-90, la - r), Math.max(-180, lo - r), Math.min(90, la + 1 + r), Math.min(180, lo + 1 + r)];
+  const s = Math.max(-90, la - r);
+  const n = Math.min(90, la + 1 + r);
+  const w = lo - r;
+  const e = lo + 1 + r;
+  if (w < -180) return [[s, -180, n, e], [s, w + 360, n, 180]];
+  if (e > 180) return [[s, w, n, 180], [s, -180, n, e - 360]];
+  return [[s, w, n, e]];
+}
+
+type Near = Record<string, { stations: NearStation[]; at: number }>;
+
+/** The stations kept in the cache folder, as far as they make sense: a broken or hand-edited file is asked again, never trusted. */
+export function nearOf(kept: unknown, now: number): Near {
+  const out: Near = {};
+  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return out;
+  for (const [key, v] of Object.entries(kept as Record<string, unknown>)) {
+    const e = v as { stations?: unknown; at?: unknown } | null;
+    const at = e?.at;
+    // No time, or one ahead of the clock: it would never be asked again.
+    if (typeof at !== 'number' || !Number.isFinite(at) || at > now + 86_400_000 || now - at > STATIONS_KEEP_MS) continue;
+    if (!/^-?\d+,-?\d+,-?\d+,-?\d+$/.test(key) || !Array.isArray(e!.stations)) continue;
+    const stations = (e!.stations as Partial<NearStation>[]).filter(
+      (s): s is NearStation => !!s && typeof s.id === 'string' && /^[A-Z0-9]{4}$/.test(s.id) && typeof s.name === 'string' && Number.isFinite(s.lat) && Number.isFinite(s.lon) && Number.isFinite(s.priority) && typeof s.taf === 'boolean',
+    );
+    out[key] = { stations, at };
+  }
+  return out;
 }
 
 /** The station list's entries that issue METARs. */
@@ -122,7 +154,7 @@ export function pickNearest(list: NearStation[], p: { latitude: number; longitud
 /* ---------- reading ---------- */
 
 let shared: HttpClient | null = null;
-let near: Record<string, { stations: NearStation[]; at: number }> | null = null;
+let near: Near | null = null;
 let last: { sig: string; data: AirportData } | null = null;
 
 /** The shared client, swapped in the tests. */
@@ -160,19 +192,22 @@ async function ask(url: string, signal?: AbortSignal): Promise<unknown> {
 }
 
 async function nearestTo(p: { latitude: number; longitude: number }, ctx: { cacheDir?: string; signal?: AbortSignal }, now: number) {
-  near ??= loadCached<Record<string, { stations: NearStation[]; at: number }>>(ctx.cacheDir, 'airports-near.json') ?? {};
+  near ??= nearOf(loadCached<unknown>(ctx.cacheDir, 'airports-near.json'), now);
   // The box of the place's degree and the ones round it; if there is no station in it, a wider one.
   for (const r of [1, 3]) {
-    const box = boxOf(p, r);
-    const key = box.join(',');
-    let entry = near[key];
-    if (!entry || now - entry.at > STATIONS_KEEP_MS) {
-      entry = { stations: parseStations(await ask(`${API}/stationinfo?bbox=${key}&format=json`, ctx.signal)), at: now };
-      near[key] = entry;
-      for (const [k, v] of Object.entries(near)) if (now - v.at > STATIONS_KEEP_MS) delete near[k];
-      keep(ctx.cacheDir, 'airports-near.json', near, now, true);
+    const stations: NearStation[] = [];
+    for (const box of boxesOf(p, r)) {
+      const key = box.join(',');
+      let entry = near[key];
+      if (!entry || now - entry.at > STATIONS_KEEP_MS || entry.at > now + 86_400_000) {
+        entry = { stations: parseStations(await ask(`${API}/stationinfo?bbox=${key}&format=json`, ctx.signal)), at: now };
+        near[key] = entry;
+        for (const [k, v] of Object.entries(near)) if (now - v.at > STATIONS_KEEP_MS) delete near[k];
+        keep(ctx.cacheDir, 'airports-near.json', near, now, true);
+      }
+      stations.push(...entry.stations);
     }
-    const best = pickNearest(entry.stations, p);
+    const best = pickNearest(stations, p);
     if (best) return best;
   }
   return undefined;
