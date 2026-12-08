@@ -1,9 +1,11 @@
 /**
  * The pictures of the README and the store (docs/*.png), painted by Kiosko's
  * own compositor with the sample data (a Friday evening over Madrid, made-up
- * flights), at the sizes panels have; and the «Sky» template as a whole page.
+ * flights; Munich's real report and forecast of a foggy December night), at
+ * the sizes panels have; and the «Sky» template as a whole page.
  *
  *   node --conditions=source scripts/screenshots.ts
+ *   SHOTS=airport node --conditions=source scripts/screenshots.ts   # only those whose file starts so
  */
 import { writeFileSync } from 'node:fs';
 import { Registry, composePage, composeWidget, normalize } from '@kiosko/core';
@@ -17,20 +19,28 @@ registry.add(plugin);
 const theme = themeById('midnight');
 const now = Date.parse('2026-12-04T19:42:00');
 
-const shots: [string, string, number, number, string, Record<string, unknown>?, string?][] = [
+const only = process.env.SHOTS;
+const shots: [string, string, number, number, string, Record<string, unknown>?, string?, string?][] = [
   ['radar.png', 'radar', 420, 420, 'en', undefined, 'Overhead'],
   ['radar-small.png', 'radar', 200, 200, 'es'],
   ['closest.png', 'closest', 480, 240, 'en'],
   ['closest-small.png', 'closest', 240, 100, 'es'],
   ['list.png', 'list', 440, 300, 'en', undefined, 'Planes nearby'],
   ['list-small.png', 'list', 240, 120, 'de'],
+  ['airport.png', 'airport', 480, 300, 'en', { units: 'aviation' }],
+  ['airport-small.png', 'airport', 240, 120, 'es'],
+  ['airport-bar.png', 'airport', 1280, 308, 'es'],
+  ['airport-kindle.png', 'airport', 600, 800, 'de', undefined, undefined, 'ink'],
 ];
-for (const [file, w, width, height, locale, options, title] of shots) {
-  const cfg = normalize({ locale, theme: 'midnight', location: { latitude: 40.4168, longitude: -3.7038, name: 'Madrid' } });
-  const r = composeWidget({ cfg, registry, theme, type: `flights/${w}`, width, height, now, ...(options ? { options } : {}), ...(title ? { title } : {}) });
+for (const [file, w, width, height, locale, options, title, themeId] of shots) {
+  if (only && !file.startsWith(only)) continue;
+  const cfg = normalize({ locale, theme: themeId ?? 'midnight', location: { latitude: 40.4168, longitude: -3.7038, name: 'Madrid' } });
+  const r = composeWidget({ cfg, registry, theme: themeId ? themeById(themeId) : theme, type: `flights/${w}`, width, height, now, ...(options ? { options } : {}), ...(title ? { title } : {}) });
   writeFileSync(new URL(`../docs/${file}`, import.meta.url), r.canvas.toBuffer('image/png'));
   console.log(`docs/${file}`);
 }
+
+if (only) process.exit(0);
 
 // The «Sky» template, wide, on a 1280×480 panel.
 const cfg = normalize({ locale: 'en', theme: 'midnight', location: { latitude: 40.4168, longitude: -3.7038, name: 'Madrid' } });

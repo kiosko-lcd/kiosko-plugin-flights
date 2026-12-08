@@ -9,13 +9,13 @@
     "zh-Hans": "头顶航班",
     "zh-Hant": "頭頂航班"
   },
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": {
-    "en": "The planes passing over your place, live: a radar with their heading, altitude and trail; the closest one in big letters with its airline, model, altitude and where it comes from and goes to; a list of the nearest; and an alert to look out of the window when one passes low and close. From adsb.lol’s open ADS-B network, with no key, and your own receiver if you have one.",
-    "es": "Los aviones que pasan sobre tu casa, en directo: un radar con su rumbo, altura y estela; el más cercano en grande con su aerolínea, modelo, altura y de dónde viene y adónde va; una lista de los más cercanos; y un aviso para mirar por la ventana cuando pasa uno bajo y cerca. De la red ADS-B abierta de adsb.lol, sin clave, y de tu propio receptor si lo tienes.",
-    "de": "Die Flugzeuge, die über deinen Ort fliegen, live: ein Radar mit Kurs, Höhe und Spur; das nächste groß mit Airline, Modell, Höhe und woher es kommt und wohin es fliegt; eine Liste der nächsten; und ein Hinweis, aus dem Fenster zu schauen, wenn eines tief und nah vorbeifliegt. Aus dem offenen ADS-B-Netz von adsb.lol, ohne Schlüssel, und von deinem eigenen Empfänger, falls vorhanden.",
-    "zh-Hans": "实时显示飞过你家上空的飞机：带航向、高度和航迹的雷达；最近那架的大字信息，包括航空公司、机型、高度、出发地和目的地；最近飞机列表；有飞机低空近距离飞过时提醒你看窗外。数据来自 adsb.lol 的开放 ADS-B 网络，无需密钥，也可接入你自己的接收器。",
-    "zh-Hant": "即時顯示飛過你家上空的飛機：帶航向、高度和航跡的雷達；最近那架的大字資訊，包括航空公司、機型、高度、出發地和目的地；最近飛機列表；有飛機低空近距離飛過時提醒你看窗外。資料來自 adsb.lol 的開放 ADS-B 網路，無需金鑰，也可接入你自己的接收器。"
+    "en": "The planes passing over your place, live: a radar with their heading, altitude and trail; the closest one in big letters with its airline, model, altitude and where it comes from and goes to; a list of the nearest; and an alert to look out of the window when one passes low and close. From adsb.lol’s open ADS-B network, with no key, and your own receiver if you have one. And the weather at your airport, decoded: its report (METAR) and forecast (TAF), with the flight category in colour, from aviationweather.gov.",
+    "es": "Los aviones que pasan sobre tu casa, en directo: un radar con su rumbo, altura y estela; el más cercano en grande con su aerolínea, modelo, altura y de dónde viene y adónde va; una lista de los más cercanos; y un aviso para mirar por la ventana cuando pasa uno bajo y cerca. De la red ADS-B abierta de adsb.lol, sin clave, y de tu propio receptor si lo tienes. Y el tiempo de tu aeropuerto descifrado: su parte (METAR) y su pronóstico (TAF), con la categoría de vuelo en color, de aviationweather.gov.",
+    "de": "Die Flugzeuge, die über deinen Ort fliegen, live: ein Radar mit Kurs, Höhe und Spur; das nächste groß mit Airline, Modell, Höhe und woher es kommt und wohin es fliegt; eine Liste der nächsten; und ein Hinweis, aus dem Fenster zu schauen, wenn eines tief und nah vorbeifliegt. Aus dem offenen ADS-B-Netz von adsb.lol, ohne Schlüssel, und von deinem eigenen Empfänger, falls vorhanden. Dazu das Wetter an deinem Flughafen, entschlüsselt: Meldung (METAR) und Vorhersage (TAF) mit der Flugkategorie in Farbe, von aviationweather.gov.",
+    "zh-Hans": "实时显示飞过你家上空的飞机：带航向、高度和航迹的雷达；最近那架的大字信息，包括航空公司、机型、高度、出发地和目的地；最近飞机列表；有飞机低空近距离飞过时提醒你看窗外。数据来自 adsb.lol 的开放 ADS-B 网络，无需密钥，也可接入你自己的接收器。另有你所在机场的天气解读：实况报（METAR）和预报（TAF），飞行类别以颜色显示，数据来自 aviationweather.gov。",
+    "zh-Hant": "即時顯示飛過你家上空的飛機：帶航向、高度和航跡的雷達；最近那架的大字資訊，包括航空公司、機型、高度、出發地和目的地；最近飛機列表；有飛機低空近距離飛過時提醒你看窗外。資料來自 adsb.lol 的開放 ADS-B 網路，無需金鑰，也可接入你自己的接收器。另有你所在機場的天氣解讀：實況報（METAR）和預報（TAF），飛行類別以顏色顯示，資料來自 aviationweather.gov。"
   },
   "author": "Loksly",
   "license": "MIT",
@@ -43,12 +43,17 @@
     "flights",
     "ads-b",
     "radar",
-    "aviation"
+    "aviation",
+    "weather",
+    "metar",
+    "taf",
+    "airport"
   ],
   "permissions": {
     "network": [
       "api.adsb.lol",
       "vrs-standing-data.adsb.lol",
+      "aviationweather.gov",
       "user"
     ]
   },
@@ -555,6 +560,191 @@
         }
       },
       "screenshot": "docs/list.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "flights/airport",
+      "name": {
+        "en": "Weather at the airport",
+        "es": "El tiempo en el aeropuerto",
+        "de": "Wetter am Flughafen",
+        "zh-Hans": "机场天气",
+        "zh-Hant": "機場天氣"
+      },
+      "description": {
+        "en": "Your airport’s report (METAR) decoded: flight category in colour, wind, visibility, ceiling, weather, temperature and pressure; and its forecast (TAF) as a line of time, with the changes in words.",
+        "es": "El parte (METAR) de tu aeropuerto descifrado: categoría de vuelo en color, viento, visibilidad, techo, fenómenos, temperatura y presión; y su pronóstico (TAF) como una línea de tiempo, con los cambios en palabras.",
+        "de": "Die Meldung (METAR) deines Flughafens entschlüsselt: Flugkategorie in Farbe, Wind, Sicht, Wolkenuntergrenze, Wetter, Temperatur und Luftdruck; und die Vorhersage (TAF) als Zeitleiste, mit den Änderungen in Worten.",
+        "zh-Hans": "解读后的机场实况报（METAR）：彩色飞行类别、风、能见度、云幂、天气现象、气温和气压；以及预报（TAF）时间轴和文字说明的变化。",
+        "zh-Hant": "解讀後的機場實況報（METAR）：彩色飛行類別、風、能見度、雲幕、天氣現象、氣溫和氣壓；以及預報（TAF）時間軸和文字說明的變化。"
+      },
+      "icon": "plane",
+      "category": "info",
+      "tags": [
+        "aviation",
+        "weather",
+        "metar",
+        "taf",
+        "airport"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 300
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "flights/airport"
+      ],
+      "options": {
+        "default": {
+          "airport": "",
+          "units": "auto",
+          "utc": false,
+          "raw": false
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "airport": {
+            "title": "Airport",
+            "description": "One of the source’s (Settings → Data sources → Weather at the airport). Empty: the first.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Airport",
+                "es": "Aeropuerto",
+                "de": "Flughafen",
+                "zh-Hans": "机场",
+                "zh-Hant": "機場"
+              },
+              "help": {
+                "en": "One of the source’s (Settings → Data sources → Weather at the airport). Empty: the first.",
+                "es": "Uno de los de la fuente (Ajustes → Fuentes de datos → El tiempo en el aeropuerto). Vacío: el primero.",
+                "de": "Einer der Quelle (Einstellungen → Datenquellen → Wetter am Flughafen). Leer: der erste.",
+                "zh-Hans": "数据源中的一个（设置 → 数据源 → 机场天气）。留空：第一个。",
+                "zh-Hant": "資料來源中的一個（設定 → 資料來源 → 機場天氣）。留空：第一個。"
+              },
+              "placeholder": "LEMD",
+              "choices": {
+                "source": "flights/airport",
+                "list": "airports"
+              }
+            },
+            "type": "string",
+            "maxLength": 4
+          },
+          "units": {
+            "title": "Units",
+            "description": "By language: feet and miles in English, metres elsewhere.",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "Units",
+                "es": "Unidades",
+                "de": "Einheiten",
+                "zh-Hans": "单位",
+                "zh-Hant": "單位"
+              },
+              "help": {
+                "en": "By language: feet and miles in English, metres elsewhere.",
+                "es": "Según el idioma: pies y millas en inglés, metros en los demás.",
+                "de": "Nach Sprache: Fuß und Meilen auf Englisch, sonst Meter.",
+                "zh-Hans": "按语言：英语用英尺和英里，其他语言用米。",
+                "zh-Hant": "依語言：英語用英尺和英里，其他語言用公尺。"
+              },
+              "labels": {
+                "auto": {
+                  "en": "By language",
+                  "es": "Según el idioma",
+                  "de": "Nach Sprache",
+                  "zh-Hans": "按语言",
+                  "zh-Hant": "依語言"
+                },
+                "metric": {
+                  "en": "Metres and km/h",
+                  "es": "Metros y km/h",
+                  "de": "Meter und km/h",
+                  "zh-Hans": "米和公里/小时",
+                  "zh-Hant": "公尺和公里/小時"
+                },
+                "imperial": {
+                  "en": "Feet and mph",
+                  "es": "Pies y mph",
+                  "de": "Fuß und mph",
+                  "zh-Hans": "英尺和英里/小时",
+                  "zh-Hant": "英尺和英里/小時"
+                },
+                "aviation": {
+                  "en": "Feet and knots (aviation)",
+                  "es": "Pies y nudos (aviación)",
+                  "de": "Fuß und Knoten (Luftfahrt)",
+                  "zh-Hans": "英尺和节（航空）",
+                  "zh-Hant": "英尺和節（航空）"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "metric",
+              "imperial",
+              "aviation"
+            ]
+          },
+          "utc": {
+            "title": "Times in UTC",
+            "description": "As pilots read them (14Z). Off: your local time.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Times in UTC",
+                "es": "Horas en UTC",
+                "de": "Zeiten in UTC",
+                "zh-Hans": "使用 UTC 时间",
+                "zh-Hant": "使用 UTC 時間"
+              },
+              "help": {
+                "en": "As pilots read them (14Z). Off: your local time.",
+                "es": "Como las leen los pilotos (14Z). Apagado: tu hora local.",
+                "de": "Wie Piloten sie lesen (14Z). Aus: deine Ortszeit.",
+                "zh-Hans": "飞行员习惯的写法（14Z）。关闭：使用本地时间。",
+                "zh-Hant": "飛行員習慣的寫法（14Z）。關閉：使用本地時間。"
+              }
+            },
+            "type": "boolean"
+          },
+          "raw": {
+            "title": "Show the coded report",
+            "description": "The METAR and TAF as sent, at the foot, room allowing.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Show the coded report",
+                "es": "Mostrar el parte cifrado",
+                "de": "Verschlüsselte Meldung zeigen",
+                "zh-Hans": "显示原始报文",
+                "zh-Hant": "顯示原始報文"
+              },
+              "help": {
+                "en": "The METAR and TAF as sent, at the foot, room allowing.",
+                "es": "El METAR y el TAF tal como se emiten, al pie, si hay sitio.",
+                "de": "METAR und TAF, wie gesendet, unten, wenn Platz ist.",
+                "zh-Hans": "在底部显示原样的 METAR 和 TAF（空间允许时）。",
+                "zh-Hant": "在底部顯示原樣的 METAR 和 TAF（空間允許時）。"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/airport.png",
       "animated": false,
       "urgent": false
     }
@@ -1199,6 +1389,138 @@
               "imperial",
               "aviation"
             ]
+          }
+        }
+      }
+    },
+    {
+      "type": "flights/airport",
+      "name": {
+        "en": "Weather at the airport",
+        "es": "El tiempo en el aeropuerto",
+        "de": "Wetter am Flughafen",
+        "zh-Hans": "机场天气",
+        "zh-Hant": "機場天氣"
+      },
+      "description": {
+        "en": "The latest report (METAR) and forecast (TAF) of your airports, from the Aviation Weather Center (aviationweather.gov), worldwide and with no key.",
+        "es": "El último parte (METAR) y el pronóstico (TAF) de tus aeropuertos, del Aviation Weather Center (aviationweather.gov), de todo el mundo y sin clave.",
+        "de": "Die letzte Meldung (METAR) und Vorhersage (TAF) deiner Flughäfen, vom Aviation Weather Center (aviationweather.gov), weltweit und ohne Schlüssel.",
+        "zh-Hans": "你的机场的最新实况报（METAR）和预报（TAF），来自美国航空天气中心（aviationweather.gov），覆盖全球，无需密钥。",
+        "zh-Hant": "你的機場的最新實況報（METAR）和預報（TAF），來自美國航空天氣中心（aviationweather.gov），涵蓋全球，無需金鑰。"
+      },
+      "polled": true,
+      "intervalMs": 600000,
+      "options": {
+        "default": {
+          "airports": [],
+          "latitude": 0,
+          "longitude": 0,
+          "placeName": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "airports": {
+            "title": "Airports",
+            "description": "Their ICAO codes, four letters: LEMD (Madrid), EGLL (London Heathrow), EDDB (Berlin), KJFK (New York), ZBAA (Beijing). Empty: the one nearest to your place that issues reports.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Airports",
+                "es": "Aeropuertos",
+                "de": "Flughäfen",
+                "zh-Hans": "机场",
+                "zh-Hant": "機場"
+              },
+              "help": {
+                "en": "Their ICAO codes, four letters: LEMD (Madrid), EGLL (London Heathrow), EDDB (Berlin), KJFK (New York), ZBAA (Beijing). Empty: the one nearest to your place that issues reports.",
+                "es": "Sus códigos OACI, de cuatro letras: LEMD (Madrid), EGLL (Londres-Heathrow), EDDB (Berlín), KJFK (Nueva York), ZBAA (Pekín). Vacío: el más cercano a tu lugar que da partes.",
+                "de": "Ihre ICAO-Codes, vier Buchstaben: LEMD (Madrid), EGLL (London-Heathrow), EDDB (Berlin), KJFK (New York), ZBAA (Peking). Leer: der deinem Ort nächste, der Meldungen ausgibt.",
+                "zh-Hans": "机场的 ICAO 四字代码：LEMD（马德里）、EGLL（伦敦希思罗）、EDDB（柏林）、KJFK（纽约）、ZBAA（北京）。留空：离你所在位置最近、发布报文的机场。",
+                "zh-Hant": "機場的 ICAO 四字代碼：LEMD（馬德里）、EGLL（倫敦希斯洛）、EDDB（柏林）、KJFK（紐約）、ZBAA（北京）。留空：離你所在位置最近、發布報文的機場。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "LEMD"
+              },
+              "type": "string",
+              "maxLength": 4
+            },
+            "maxItems": 4
+          },
+          "latitude": {
+            "title": "Latitude",
+            "description": "Leave latitude and longitude at 0 to use the place in Settings.",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Latitude",
+                "es": "Latitud",
+                "de": "Breitengrad",
+                "zh-Hant": "緯度",
+                "zh-Hans": "纬度"
+              },
+              "help": {
+                "en": "Leave latitude and longitude at 0 to use the place in Settings.",
+                "es": "Con latitud y longitud a 0 se usa el lugar de los ajustes.",
+                "de": "Breiten- und Längengrad auf 0 lassen, um den Ort aus den Einstellungen zu verwenden.",
+                "zh-Hant": "緯度和經度保持 0 即使用設定中的地點。",
+                "zh-Hans": "纬度和经度保持为 0 时使用设置中的地点。"
+              },
+              "advanced": true,
+              "unit": "°",
+              "step": 0.0001
+            },
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "title": "Longitude",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Longitude",
+                "es": "Longitud",
+                "de": "Längengrad",
+                "zh-Hant": "經度",
+                "zh-Hans": "经度"
+              },
+              "advanced": true,
+              "unit": "°",
+              "step": 0.0001
+            },
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "placeName": {
+            "title": "Place name",
+            "description": "Empty: the one in Settings.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Place name",
+                "es": "Nombre del lugar",
+                "de": "Ortsname",
+                "zh-Hant": "地點名稱",
+                "zh-Hans": "地点名称"
+              },
+              "help": {
+                "en": "Empty: the one in Settings.",
+                "es": "Vacío: el de los ajustes.",
+                "de": "Leer: der aus den Einstellungen.",
+                "zh-Hant": "留空：使用設定中的地點。",
+                "zh-Hans": "留空：使用设置中的地点。"
+              },
+              "advanced": true,
+              "placeholder": "Madrid"
+            },
+            "type": "string"
           }
         }
       }

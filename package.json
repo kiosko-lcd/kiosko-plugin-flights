@@ -1,7 +1,7 @@
 {
   "name": "kiosko-plugin-flights",
-  "version": "0.1.1",
-  "description": "The planes passing over your place, live, on the panel: a radar with their heading, altitude and trail, the closest one in big letters with its airline, model and where it comes from and goes to, a list of the nearest, and an alert to look out of the window when one passes low and close. From adsb.lol's open ADS-B network (ODbL), with no key, and your own readsb/dump1090 receiver if you have one.",
+  "version": "0.2.0",
+  "description": "The planes passing over your place, live, on the panel: a radar with their heading, altitude and trail, the closest one in big letters with its airline, model and where it comes from and goes to, a list of the nearest, and an alert to look out of the window when one passes low and close. From adsb.lol's open ADS-B network (ODbL), with no key, and your own readsb/dump1090 receiver if you have one. And the weather at your airport, decoded: its report (METAR) and forecast (TAF), with the flight category in colour, from aviationweather.gov.",
   "type": "module",
   "license": "MIT",
   "author": "Loksly <info@kioskolcd.dev> (https://kioskolcd.dev)",
@@ -21,7 +21,10 @@
     "adsb.lol",
     "readsb",
     "dump1090",
-    "tar1090"
+    "tar1090",
+    "metar",
+    "taf",
+    "aviation-weather"
   ],
   "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-flights#readme",
   "repository": {
