@@ -43,7 +43,7 @@
   "kiosko": {
     "plugin": "./dist/index.js",
     "id": "flights",
-    "sdk": "^0.2.0",
+    "sdk": "^0.2.24",
     "requires": [
       "source-deps"
     ],
@@ -74,7 +74,7 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "@kiosko/sdk": "^0.2.0"
+    "@kiosko/sdk": "^0.2.24"
   },
   "devDependencies": {
     "@kiosko/sdk": "^0.2.28",

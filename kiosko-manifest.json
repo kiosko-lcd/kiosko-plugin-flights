@@ -22,7 +22,7 @@
   "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-flights#readme",
   "repository": "https://github.com/kiosko-lcd/kiosko-plugin-flights",
   "icon": "plane",
-  "sdk": "^0.2.0",
+  "sdk": "^0.2.24",
   "platforms": [
     "linux",
     "darwin",

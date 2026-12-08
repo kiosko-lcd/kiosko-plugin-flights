@@ -43,7 +43,7 @@ export default definePlugin({
   homepage: 'https://github.com/kiosko-lcd/kiosko-plugin-flights#readme',
   repository: 'https://github.com/kiosko-lcd/kiosko-plugin-flights',
   icon: 'plane',
-  sdk: '^0.2.0',
+  sdk: '^0.2.24',
   platforms: ['linux', 'darwin', 'win32'],
   languages: LANGUAGES,
   // The alerts' source is made from the sky's (Kiosko 0.2.17 and later).
