@@ -57,6 +57,10 @@ test('what it says: the station, the category in words, the weather, wind, visib
   for (const t of ['EDDM', 'Munich Intl', 'LIFR', 'Low instrument', 'Freezing fog', 'W 7 mph', '½ mi', 'Overcast 100 ft', '27 °F / 25 °F', '30.56 inHg']) assert.ok(r.texts.includes(t), t);
   const es = renderWidget(airport, { now, size: { w: 480, h: 300 }, locale: 'es', sources: on(data('EDDM')), options: { units: 'metric' } });
   for (const t of ['Instrumental bajo', 'Niebla engelante', 'O 11 km/h', '900 m', 'Cubierto 30 m', '−3 °C / −4 °C', 'QNH 1035 hPa']) assert.ok(es.texts.includes(t), t);
+  // The directions the wind swings between, by its label where they fit whole; else the label alone, never cut.
+  assert.ok(r.texts.includes('Wind · SW to NW') && es.texts.includes('Viento · de SO a NO'), r.texts.join('|'));
+  const tight = renderWidget(airport, { now, size: { w: 240, h: 120 }, locale: 'es', sources: on(data('EDDM')) }).texts;
+  assert.ok(!tight.some((t) => t.startsWith('Viento ·') && t.endsWith('…')), tight.join('|'));
   // The forecast's line of time, named by category where it fits.
   assert.ok(es.texts.includes('VFR') && es.texts.includes('MVFR'));
 });
@@ -76,6 +80,11 @@ test('nothing to show: no place, none near, a code with no reports, no answer', 
   assert.match(say({ stations: [], at: now, needsPlace: true }), /Type an airport/);
   assert.match(say({ stations: [], at: now, nearest: true, noneNear: true }, 'es'), /Ningún aeropuerto/);
   assert.match(say(data('ZZZZ')), /No recent reports from ZZZZ/);
+  // A three-letter code (IATA, as on tickets) gets no reports from the service (it answers 204): the card says what to type.
+  assert.match(say(data('MAD')), /MAD is a three-letter code: type the airport’s four-letter ICAO code \(MAD → LEMD\)/);
+  assert.match(say(data('MAD'), 'es'), /código OACI de cuatro/);
+  const small = renderWidget(airport, { now, size: { w: 200, h: 120 }, locale: 'de', sources: on(data('MAD')) });
+  assert.ok(small.texts.length >= 3, 'wrapped, not cut to one line');
   assert.match(say({ stations: [], at: now, error: 'timed out' }, 'de'), /Keine Antwort von aviationweather\.gov/);
   // Data getting old because the last reads failed: a quiet note, the report as it was.
   const old = say({ ...data('EDDM'), okAt: now - 45 * 60_000, error: 'HTTP 503' });

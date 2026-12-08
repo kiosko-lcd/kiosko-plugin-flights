@@ -4,7 +4,7 @@
  */
 import { cityName } from './cities.ts';
 import { compassIndex, KM_PER_NM } from './geo.ts';
-import { L, langOf, LOCALES, pick } from './i18n.ts';
+import { L, langOf, nf, pick } from './i18n.ts';
 import { AIRLINES, TYPES } from './tables.ts';
 import type { Plane, Units } from './types.ts';
 
@@ -17,8 +17,6 @@ export function unitsFor(units: Units | undefined, locale: string): Exclude<Unit
   if (units && units !== 'auto') return units;
   return langOf(locale) === 'en' ? 'imperial' : 'metric';
 }
-
-const nf = (locale: string, digits = 0) => new Intl.NumberFormat(LOCALES[langOf(locale)] ?? 'en', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
 /** "3.000 m" / "9,800 ft": rounded to 50 m or 100 ft, as one would say it. */
 export function altitude(ft: number | undefined, units: Exclude<Units, 'auto'>, locale: string, ground = false): string {

@@ -8,6 +8,16 @@ export const LANGUAGES = ['en', 'es', 'de', 'zh-Hant', 'zh-Hans'];
 /** The plugin's languages, each with the locale its numbers are written in. */
 export const LOCALES: Record<string, string> = { en: 'en', es: 'es', de: 'de', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
 
+const formats = new Map<string, Intl.NumberFormat>();
+/** Numbers in a locale's way, with up to `digits` decimals: made once per locale and digits (painting asks often). */
+export function nf(locale: string, digits = 0): Intl.NumberFormat {
+  const tag = LOCALES[langOf(locale)] ?? 'en';
+  const key = `${tag}|${digits}`;
+  let f = formats.get(key);
+  if (!f) formats.set(key, (f = new Intl.NumberFormat(tag, { maximumFractionDigits: digits, minimumFractionDigits: 0 })));
+  return f;
+}
+
 /** `{name}` in a text replaced by `vars.name`. */
 export const fill = (text: string, vars: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 

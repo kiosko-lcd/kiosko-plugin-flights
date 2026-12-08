@@ -22,7 +22,7 @@ import { fit, measure, mix, text } from './draw.ts';
 import { unitsFor } from './format.ts';
 import { fill, L } from './i18n.ts';
 import { forecastLine, type Category, type Conditions, type Spell, type Station, type Stretch } from './metar.ts';
-import { CATEGORY_WORDS, ceilingText, pressureText, temperatureText, visibilityText, W, weatherList, windText } from './metar-words.ts';
+import { CATEGORY_WORDS, ceilingText, pressureText, temperatureText, visibilityText, W, weatherList, windRangeText, windText } from './metar-words.ts';
 import { unitsOption } from './watch.ts';
 
 const can = (c: string) => !!(sdk as { hasCapability?: (c: string) => boolean }).hasCapability?.(c);
@@ -59,6 +59,8 @@ const T = {
   noPlace: L('Type an airport, or set your place in Settings', 'Escribe un aeropuerto o pon tu lugar en los ajustes', 'Gib einen Flughafen an oder lege deinen Ort fest', '请填写机场，或在设置中设定你的位置', '請填寫機場，或在設定中設定你的位置'),
   noneNear: L('No airport with reports near your place', 'Ningún aeropuerto con partes cerca de tu lugar', 'Kein Flughafen mit Meldungen in deiner Nähe', '你附近没有发布报文的机场', '你附近沒有發布報文的機場'),
   missing: L('No recent reports from {id}', 'Sin partes recientes de {id}', 'Keine aktuellen Meldungen von {id}', '{id} 近期无报文', '{id} 近期無報文'),
+  // The service knows airports by their four-letter ICAO code: a three-letter one (IATA, as on tickets) gets nothing.
+  iata: L('{id} is a three-letter code: type the airport’s four-letter ICAO code (MAD → LEMD)', '{id} es un código de tres letras: escribe el código OACI de cuatro (MAD → LEMD)', '{id} ist ein Code mit drei Buchstaben: gib den ICAO-Code mit vier ein (MAD → LEMD)', '{id} 是三字代码：请填写机场的 ICAO 四字代码（MAD → LEMD）', '{id} 是三字代碼：請填寫機場的 ICAO 四字代碼（MAD → LEMD）'),
   noAnswer: L('No answer from {who}', 'Sin respuesta de {who}', 'Keine Antwort von {who}', '{who} 无响应', '{who} 無回應'),
   stale: L('report from {ago}', 'parte de {ago}', 'Meldung von {ago}', '报文来自{ago}', '報文來自{ago}'),
   tempDew: L('Temp. / dew point', 'Temp. / rocío', 'Temp. / Taupunkt', '气温 / 露点', '氣溫 / 露點'),
@@ -99,6 +101,8 @@ export function stationShown(d: AirportData | undefined, airport: string, view: 
 interface Tile {
   label: string;
   value: string;
+  /** A longer label, used when it fits whole (the wind with the directions it swings between). */
+  labelLong?: string;
   /** Degrees the wind blows from: an arrow before the value. */
   windFrom?: number;
 }
@@ -109,8 +113,9 @@ function tilesOf(ctx: Ctx, st: Station): Tile[] {
   const u = unitsFor(ctx.options.units, ctx.locale);
   const lang = ctx.locale;
   const ceil = ceilingText(m, u, lang);
+  const range = windRangeText(m.wind, u, lang);
   const tiles: Tile[] = [
-    { label: ctx.t(W.wind), value: windText(m.wind, u, lang), ...(m.wind?.dir !== undefined && m.wind.kt > 0 ? { windFrom: m.wind.dir } : {}) },
+    { label: ctx.t(W.wind), value: windText(m.wind, u, lang), ...(range ? { labelLong: `${ctx.t(W.wind)} · ${range}` } : {}), ...(m.wind?.dir !== undefined && m.wind.kt > 0 ? { windFrom: m.wind.dir } : {}) },
     { label: ctx.t(W.visibility), value: visibilityText(m, u, lang, !!m.miles) },
     { label: ctx.t(ceil.ceiling ? W.ceiling : W.clouds), value: ceil.text },
   ];
@@ -381,11 +386,13 @@ function tilesBlock(g: Graphics, ctx: Ctx, tiles: Tile[], x: number, y: number, 
     const tx = x + 1 + (i % cols) * cw;
     const ty = y + Math.floor(i / cols) * th;
     const inner = cw - s * 0.5;
-    text(g, ctx, tile.label, tx, ty + s * 0.6, { size: s * 0.6, color: c.inkDim, maxW: inner });
+    const label = tile.labelLong && measure(g, ctx, tile.labelLong, s * 0.6) <= inner ? tile.labelLong : tile.label;
+    text(g, ctx, label, tx, ty + s * 0.6, { size: s * 0.6, color: c.inkDim, maxW: inner });
     const arrow = tile.windFrom !== undefined ? s * 0.85 : 0;
-    const size = fit(g, ctx, tile.value, inner - arrow * 1.2, s, s * 0.62, true);
+    const room = inner - arrow * 1.2;
+    const size = fit(g, ctx, tile.value, room, s, s * 0.62, true);
     if (arrow) windArrow(g, tx, ty + s * 1.72, arrow, tile.windFrom!, c.accent);
-    text(g, ctx, tile.value, tx + arrow * 1.2, ty + s * 1.72, { size, bold: true, color: c.ink, maxW: inner - arrow * 1.2 });
+    text(g, ctx, tile.value, tx + arrow * 1.2, ty + s * 1.72, { size, bold: true, color: c.ink, maxW: room });
   });
 }
 
@@ -405,8 +412,11 @@ function paint(g: Graphics, ctx: Ctx, st: Station & { missing?: boolean }, d: Ai
   if (st.missing || !st.metar) {
     const s = Math.max(9, Math.min(22, box.h * 0.16, box.w * 0.07));
     header(g, ctx, st, box.x, box.y + s, box.w, s, pager);
-    const msg = st.missing ? fill(ctx.t(T.missing), { id: st.id }) : (note ?? fill(ctx.t(T.missing), { id: st.id }));
-    text(g, ctx, msg, box.x + box.w / 2, box.y + box.h / 2 + s * 0.6, { size: s * 0.85, color: c.inkDim, align: 'center', maxW: box.w });
+    const msg = st.missing ? fill(ctx.t(/^[A-Z]{3}$/.test(st.id) ? T.iata : T.missing), { id: st.id }) : (note ?? fill(ctx.t(T.missing), { id: st.id }));
+    const size = s * 0.85;
+    const room = Math.max(1, Math.min(3, Math.floor((box.h - s * 1.6) / (size * 1.3))));
+    const lines = ctx.kit.wrapLines(g, msg, box.w, room, { size, family: ctx.theme.fonts.sans });
+    lines.forEach((l, k) => text(g, ctx, l, box.x + box.w / 2, box.y + box.h / 2 + s * 0.6 + size * 1.3 * (k - (lines.length - 1) / 2), { size, color: c.inkDim, align: 'center', maxW: box.w }));
     return;
   }
 

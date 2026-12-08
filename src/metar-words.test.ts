@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { nf } from './i18n.ts';
 import { parseMetar } from './metar.ts';
-import { ceilingText, pressureText, splitWeather, temperatureText, visibilityText, weatherList, weatherText, windText } from './metar-words.ts';
+import { ceilingText, pressureText, splitWeather, temperatureText, visibilityText, weatherList, weatherText, windRangeText, windText } from './metar-words.ts';
 
 const fx = (name: string) => JSON.parse(readFileSync(new URL(`fixtures/awc/${name}`, import.meta.url), 'utf8')) as Record<string, unknown>[];
 const metars = [...fx('metar-worldwide.json'), ...fx('metar-unusual.json')];
@@ -41,6 +42,13 @@ test('wind, visibility, clouds, temperature and pressure in each kind of units',
   const jfk = metar('KJFK');
   assert.deepEqual([windText(muc.wind, 'metric', 'es'), windText(muc.wind, 'imperial', 'en'), windText(muc.wind, 'aviation', 'en')], ['O 11 km/h', 'W 7 mph', '260° 6 kt']);
   assert.deepEqual([windText(jfk.wind, 'metric', 'de'), windText(jfk.wind, 'aviation', 'en')], ['NW 46 km/h, Böen 67', '310° 25G36 kt']);
+  // The directions it swings between, from the report (the card's wind tile says them by its label).
+  assert.deepEqual([windRangeText(muc.wind, 'metric', 'es'), windRangeText(muc.wind, 'imperial', 'en'), windRangeText(muc.wind, 'aviation', 'en'), windRangeText(muc.wind, 'metric', 'zh-CN'), windRangeText(muc.wind, 'metric', 'de')], ['de SO a NO', 'SW to NW', '210V300', '西南至西北', 'SW bis NW']);
+  assert.equal(windRangeText(jfk.wind, 'metric', 'de'), undefined);
+  // One number format per language and decimals, made once: painting asks for them many times a second.
+  assert.equal(nf('es-ES', 1), nf('es', 1));
+  assert.notEqual(nf('es', 1), nf('es', 0));
+  assert.equal(nf('de', 1).format(4.1), '4,1');
   assert.deepEqual([windText(metar('LJLJ').wind, 'metric', 'zh-CN'), windText(metar('LSZH').wind, 'metric', 'es')], ['静风', 'Variable 2 km/h']);
   assert.deepEqual([visibilityText(muc, 'metric', 'es'), visibilityText(muc, 'imperial', 'en'), visibilityText(metar('EDDB'), 'metric', 'de')], ['900 m', '½ mi', '4,1 km']);
   assert.deepEqual([visibilityText(jfk, 'metric', 'en'), visibilityText(jfk, 'aviation', 'en', true), visibilityText(metar('LEMD'), 'aviation', 'es')], ['10 km+', '10+ SM', '10 km+']);

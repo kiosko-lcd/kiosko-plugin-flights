@@ -10,7 +10,7 @@
  * hectopascals elsewhere). Cloud heights are over the airport.
  */
 import { compass } from './format.ts';
-import { L, langOf, LOCALES, pick } from './i18n.ts';
+import { L, langOf, nf, pick } from './i18n.ts';
 import type { Category, Cloud, Conditions, Metar, Wind } from './metar.ts';
 import type { Units } from './types.ts';
 
@@ -19,8 +19,6 @@ const FT_PER_M = 3.28084;
 const KMH_PER_KT = 1.852;
 const MPH_PER_KT = 1.150779;
 const HPA_PER_INHG = 33.8639;
-
-const nf = (locale: string, digits = 0) => new Intl.NumberFormat(LOCALES[langOf(locale)] ?? 'en', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
 export const CATEGORY_WORDS: Record<Category, ReturnType<typeof L>> = {
   VFR: L('Visual flight', 'Vuelo visual', 'Sichtflug', '目视飞行', '目視飛行'),
@@ -40,6 +38,7 @@ export const W = {
   calm: L('Calm', 'Calma', 'Windstill', '静风', '靜風'),
   variable: L('Variable', 'Variable', 'Umlaufend', '风向不定', '風向不定'),
   gusts: L('gusts {g}', 'rachas {g}', 'Böen {g}', '阵风 {g}', '陣風 {g}'),
+  between: L('{a} to {b}', 'de {a} a {b}', '{a} bis {b}', '{a}至{b}', '{a}至{b}'),
   noClouds: L('No clouds', 'Sin nubes', 'Keine Wolken', '无云', '無雲'),
   noCeiling: L('None', 'Sin techo', 'Keine', '无', '無'),
   obscured: L('Sky obscured', 'Cielo oculto', 'Himmel nicht erkennbar', '天空不明', '天空不明'),
@@ -57,7 +56,7 @@ export const COVER_WORDS: Record<Cloud['cover'], ReturnType<typeof L>> = {
 
 const TYPE_WORDS = { CB: L('cumulonimbus', 'cumulonimbos', 'Cumulonimbus', '积雨云', '積雨雲'), TCU: L('towering cumulus', 'cúmulos congestos', 'Cumulus congestus', '浓积云', '濃積雲') };
 
-/** "W 20 km/h, gusts 35", "310° 25 kt G36", "Calm", "Variable 6 km/h". */
+/** "W 20 km/h, gusts 35", "310° 25G36 kt", "Calm", "Variable 6 km/h". */
 export function windText(w: Wind | undefined, units: U, locale: string): string {
   if (!w) return '—';
   const lang = langOf(locale);
@@ -72,6 +71,13 @@ export function windText(w: Wind | undefined, units: U, locale: string): string 
   const dir = w.variable || w.dir === undefined ? pick(W.variable, lang) : compass(w.dir, locale);
   const gust = w.gustKt ? `, ${pick(W.gusts, lang).replace('{g}', sp(w.gustKt))}` : '';
   return `${dir} ${sp(w.kt)} ${unit}${gust}`;
+}
+
+/** The directions a wind swings between, when the report gives them: "SW to NW", in aviation units "210V300". */
+export function windRangeText(w: Wind | undefined, units: U, locale: string): string | undefined {
+  if (!w?.range || !w.kt) return undefined;
+  if (units === 'aviation') return w.range.map((d) => String(d).padStart(3, '0')).join('V');
+  return pick(W.between, langOf(locale)).replace('{a}', compass(w.range[0], locale)).replace('{b}', compass(w.range[1], locale));
 }
 
 const FRACTIONS: [number, string][] = [
