@@ -15,6 +15,17 @@ The planes this plugin shows come from:
 
 - The user's own ADS-B receiver, if they give its address: their data.
 
+The airports' reports (METAR) and forecasts (TAF), and the list of
+stations near a place, come from the Aviation Weather Center of the US
+National Weather Service (https://aviationweather.gov), through its Data
+API (https://aviationweather.gov/data/api/). Information on NWS web pages
+is in the public domain unless specifically noted otherwise, and may be
+used for any lawful purpose so long as it isn't claimed as one's own, used
+in a way that implies NOAA/NWS endorsement, or modified and presented as
+official government material (https://www.weather.gov/disclaimer). The
+plugin decodes it into words and colours; what it shows is not official
+NWS material and not for flight planning.
+
 Where each flight comes from and goes to, and the airlines' names, come from
 the Virtual Radar Server standing data
 (https://github.com/vradarserver/standing-data), dedicated to the public
@@ -34,3 +45,10 @@ src/fixtures/adsblol-*.json are adsb.lol's answers around Molina de Segura
 made from one of them in a receiver's format; route-*.json are standing-data
 files (CC0). The sample sky of the gallery and docs/ (src/demo.ts) is made
 up: real airlines and airports, invented flights and positions.
+
+src/fixtures/awc/*.json are aviationweather.gov's answers of 8 December
+2026 around midnight UTC (public domain, as above): the reports of 40
+airports round the world and of 22 more in two boxes over Europe and
+Southeast Asia, the forecasts of 12, and the stations around Madrid. The
+sample airport (src/airport-demo.ts) is Munich's own report and forecast
+of that night, moved to the time it is shown.

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "LECV",
+  "icaoId": "LECV",
+  "iataId": null,
+  "faaId": null,
+  "wmoId": "08219",
+  "site": "Madrid-Colmenar",
+  "lat": 40.696,
+  "lon": -3.765,
+  "elev": 995,
+  "state": "M",
+  "country": "ES",
+  "priority": 6,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ },
+ {
+  "id": "LEGT",
+  "icaoId": "LEGT",
+  "iataId": null,
+  "faaId": null,
+  "wmoId": "08224",
+  "site": "Madrid/Getafe Arpt",
+  "lat": 40.299,
+  "lon": -3.723,
+  "elev": 619,
+  "state": "M",
+  "country": "ES",
+  "priority": 7,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ },
+ {
+  "id": "LEMD",
+  "icaoId": "LEMD",
+  "iataId": "MAD",
+  "faaId": null,
+  "wmoId": "08221",
+  "site": "Madrid/Barajas Arpt",
+  "lat": 40.466,
+  "lon": -3.555,
+  "elev": 589,
+  "state": "M",
+  "country": "ES",
+  "priority": 0,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ },
+ {
+  "id": "LETO",
+  "icaoId": "LETO",
+  "iataId": "TOJ",
+  "faaId": null,
+  "wmoId": "08227",
+  "site": "Torrejon ",
+  "lat": 40.489,
+  "lon": -3.451,
+  "elev": 598,
+  "state": "M",
+  "country": "ES",
+  "priority": 6,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ },
+ {
+  "id": "LEVD",
+  "icaoId": "LEVD",
+  "iataId": "VLL",
+  "faaId": null,
+  "wmoId": "08140",
+  "site": "Valladolid Arpt",
+  "lat": 41.706,
+  "lon": -4.852,
+  "elev": 844,
+  "state": "CL",
+  "country": "ES",
+  "priority": 3,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ },
+ {
+  "id": "LEVS",
+  "icaoId": "LEVS",
+  "iataId": null,
+  "faaId": null,
+  "wmoId": "08223",
+  "site": "Madrid/Vientos Arpt",
+  "lat": 40.371,
+  "lon": -3.785,
+  "elev": 683,
+  "state": "M",
+  "country": "ES",
+  "priority": 6,
+  "siteType": [
+   "METAR",
+   "TAF"
+  ]
+ }
+]

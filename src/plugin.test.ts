@@ -18,8 +18,8 @@ test('one version everywhere: package.json, the manifest, the plugin and its Use
   assert.deepEqual(pkg.kiosko.languages, plugin.languages);
 });
 
-test('it contacts adsb.lol’s API and route files, and the receiver the user types; nothing else', () => {
-  assert.deepEqual(plugin.permissions, { network: ['api.adsb.lol', 'vrs-standing-data.adsb.lol', 'user'] });
+test('it contacts adsb.lol’s API and route files, the Aviation Weather Center, and the receiver the user types; nothing else', () => {
+  assert.deepEqual(plugin.permissions, { network: ['api.adsb.lol', 'vrs-standing-data.adsb.lol', 'aviationweather.gov', 'user'] });
   assert.deepEqual(plugin.languages, ['en', 'es', 'de', 'zh-Hant', 'zh-Hans']);
 });
 
@@ -33,7 +33,11 @@ test('the key is a secret field, the receiver’s address a network risk; the al
   assert.equal(overhead?.background, true);
   assert.ok(overhead?.alerts);
   // No widget reads the alerts' source: it would keep the sky running on pages no panel shows.
-  for (const w of plugin.widgets ?? []) assert.deepEqual(w.sources, ['flights/sky']);
+  for (const w of plugin.widgets ?? []) assert.deepEqual(w.sources, [w.id === 'airport' ? 'flights/airport' : 'flights/sky']);
+  // The airport's weather is read only while its widget can be shown, and raises no alerts.
+  const airport = plugin.sources?.find((s) => s.id === 'airport');
+  assert.equal(airport?.background, undefined);
+  assert.equal(airport?.alerts, undefined);
   for (const w of plugin.widgets ?? []) assert.equal(w.alerts, undefined);
 });
 
