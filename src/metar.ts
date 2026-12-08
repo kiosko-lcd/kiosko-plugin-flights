@@ -181,7 +181,8 @@ export function windOf(dir: unknown, speed: unknown, gust: unknown, raw = ''): W
   const g = num(gust);
   const variable = dir === 'VRB';
   const d = num(dir);
-  const range = /\s(\d{3})V(\d{3})\s/.exec(` ${raw} `);
+  // Right after the wind group ("27010KT 240V300"), never elsewhere: "CIG 005V010" in the remarks is the ceiling's.
+  const range = /(?:^|\s)(?:VRB|\d{3})\d{2,3}(?:G\d{2,3})?(?:KT|MPS|KMH)\s+(\d{3})V(\d{3})(?=\s|$)/.exec(raw);
   return {
     kt,
     ...(variable ? { variable: true } : d !== undefined && kt > 0 ? { dir: d } : {}),
@@ -309,7 +310,8 @@ export function parseTaf(t: Record<string, unknown>): { id: string; name?: strin
       periods,
       ...(/^TAF\s+AMD\b/.test(raw) ? { amended: true } : {}),
       ...(/^TAF\s+COR\b/.test(raw) ? { corrected: true } : {}),
-      ...(/\s(P?\d+SM)\b/.test(raw) ? { miles: true } : {}),
+      // "P6SM", "2SM", "1 1/2SM", "1/2SM", "M1/4SM": any of them, as in the reports.
+      ...(/\dSM\b/.test(raw) ? { miles: true } : {}),
     },
   };
 }

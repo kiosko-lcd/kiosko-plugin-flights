@@ -46,6 +46,21 @@ test('the US way (miles, inches, gusts), CAVOK, a variable wind, a calm, a SPECI
   assert.equal(metar('CYYT').speci, true);
 });
 
+test('a wind range only right after the wind (not a ceiling that varies in the remarks); any visibility in miles marks a forecast in miles', () => {
+  // Every recorded range is still read, in knots or in metres per second.
+  const ranged = metars.filter((m) => /\s\d{3}V\d{3}\s/.test(` ${m.rawOb as string} `));
+  assert.ok(ranged.length >= 10);
+  for (const m of ranged) assert.ok(parseMetar(m)!.metar.wind!.range, m.icaoId as string);
+  assert.deepEqual(metar('ZBAA').wind!.range, [360, 60]);
+  // "CIG 005V010": the ceiling between 500 and 1,000 ft, as US stations add in their remarks.
+  const den = metars.find((m) => m.icaoId === 'KDEN')!;
+  assert.equal(parseMetar({ ...den, rawOb: `${den.rawOb as string} CIG 005V010` })!.metar.wind!.range, undefined);
+  // A US forecast with only fractions of a mile is in miles too.
+  const sfo = fx('taf-worldwide.json').find((t) => t.icaoId === 'KSFO')!;
+  for (const vis of ['1/2SM', 'M1/4SM', '1 1/2SM', '3SM']) assert.equal(parseTaf({ ...sfo, rawTAF: (sfo.rawTAF as string).replaceAll('P6SM', vis) })!.taf.miles, true, vis);
+  assert.ok(!taf('EDDM').miles);
+});
+
 test('the sky hidden: VV/// has no height, VV001 is a ceiling of 100 ft; cumulonimbus read from the report', () => {
   const lfbl = metar('LFBL');
   assert.deepEqual([lfbl.obscured, lfbl.ceilingFt, lfbl.category], [true, undefined, 'LIFR']);
